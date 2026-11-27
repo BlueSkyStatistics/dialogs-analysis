@@ -162,7 +162,7 @@ class ANOVAOneWayTwoWay extends baseModal {
                     max: 1,
                     step: 0.05,
                     value: 0.05,
-                    style: "ml-1",
+                    style: "ms-1",
                     extraction: "NoPrefix|UseComma"
                 })
             },
@@ -210,7 +210,7 @@ class ANOVAOneWayTwoWay extends baseModal {
                     max: 1,
                     step: 0.001,
                     value: 0.95,
-                    style: "ml-1",
+                    style: "ms-1",
                     extraction: "NoPrefix|UseComma"
                 })
             },

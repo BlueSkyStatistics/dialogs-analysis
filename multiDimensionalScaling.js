@@ -181,7 +181,7 @@ BSkyLoadRefresh(bskyDatasetName="{{selected.datasetName | safe}}")\n
                     label: multiDimensionalScaling.t('textSize'),
                     min: 0,
                     max: 999999,
-                    style: "ml-3",
+                    style: "ms-3",
                     step: 1,
                     value: 0.85,
                     extraction: "NoPrefix|UseComma"
@@ -192,7 +192,7 @@ BSkyLoadRefresh(bskyDatasetName="{{selected.datasetName | safe}}")\n
                     no: 'textPos',
                     label: multiDimensionalScaling.t('textPos'),
                     multiple: false,
-                    style: "ml-4",
+                    style: "ms-4",
                     extraction: "NoPrefix|UseComma",
                     options: ["Below point", "Left to point", "Above point", "Right to point"],
                     default: "Below point"

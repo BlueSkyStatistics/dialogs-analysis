@@ -716,7 +716,7 @@ if(length(dist_test_comp_list) > 1){
                     required: true,
                     //filter: "String|Numeric|Logical|Ordinal|Nominal|Scale",
 					filter: "Numeric|Scale",
-					//style: "mt-1 ml-3",
+					//style: "mt-1 ms-3",
                     extraction: "NoPrefix",
                 }), r: ['{{ var | safe}}']
             },
@@ -729,7 +729,7 @@ if(length(dist_test_comp_list) > 1){
                     required: false,
                     type: "numeric",
 					//filter: "character|numeric",
-					//style: "ml-5",
+					//style: "ms-5",
                     extraction: "TextAsIs",
 					allow_spaces:true,
                     value: "",

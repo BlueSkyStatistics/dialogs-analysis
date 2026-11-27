@@ -69,8 +69,8 @@ psych::fa.parallel({{dataset.name}}[,c({{selected.destination | safe}})],fa="fa"
             screeplot: { el: new checkbox(config, { label: factorAnalysis.t('screeplot'), no: "screeplot", extraction: "Boolean" }) },
             label2: { el: new labelVar(config, { label: factorAnalysis.t('label2'), style: "mt-2", h: 5 }) },
             saveScores: { el: new checkbox(config, { label: factorAnalysis.t('saveScores'), no: "saveScores", newline: true, extraction: "Boolean", required:true,dependant_objects: ["varForScores"], }) },
-            bartlett: { el: new radioButton(config, { label: factorAnalysis.t('scores1'), style: "ml-3", no: "scores", increment: "bartlett", value: "Bartlett", state: "checked", extraction: "ValueAsIs",  }) },
-            regression: { el: new radioButton(config, { label: factorAnalysis.t('scores2'), style: "ml-3",no: "scores", increment: "regression", value: "regression", state: "", extraction: "ValueAsIs"}) },
+            bartlett: { el: new radioButton(config, { label: factorAnalysis.t('scores1'), style: "ms-3", no: "scores", increment: "bartlett", value: "Bartlett", state: "checked", extraction: "ValueAsIs",  }) },
+            regression: { el: new radioButton(config, { label: factorAnalysis.t('scores2'), style: "ms-3",no: "scores", increment: "regression", value: "regression", state: "", extraction: "ValueAsIs"}) },
             varForScores: {
                 el: new input(config, {
                     no: 'varForScores',
