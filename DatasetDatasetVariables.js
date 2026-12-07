@@ -319,7 +319,7 @@ class DatasetDatasetVariables extends baseModal {
                     required: true,
                     filter: "String|Numeric|Logical|Ordinal|Nominal|Scale",
 					//filter: "Numeric|Scale",
-					style: "mt-1 ml-3",
+					style: "mt-1 ms-3",
                     extraction: "CustomFormat",
                 }), r: ['{{ var | safe}}']
             },

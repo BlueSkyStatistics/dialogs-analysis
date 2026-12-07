@@ -220,7 +220,7 @@ dplyr::group_by({{selected.tvarbox2 | safe}}) %>%
                 el: new inputSpinner(config, {
                     no: 'txtNumTopFactorsToShow',
                     label: UberSummary.t('txtNumTopFactorsToShow'),
-                    style: "ml-2 mb-1",
+                    style: "ms-2 mb-1",
                     min: 1,
                     max: 9999999,
                     step: 1,

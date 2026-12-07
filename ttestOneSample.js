@@ -247,7 +247,7 @@ for(i in 1:length(bsky_selected_names)){
                     label: ttestOneSample.t('showHistogramChk'), 
 					no: "showHistogramChk",
                     bs_type: "valuebox",
-                    //style: "mt-2 ml-5 mb-2",
+                    //style: "mt-2 ms-5 mb-2",
 					style: "mb-3",
                     extraction: "BooleanValue",
                     true_value: "TRUE",

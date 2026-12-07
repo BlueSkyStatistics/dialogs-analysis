@@ -94,7 +94,7 @@ dplyr::select({{@this}}, {{selected.col | safe}}, {{selected.layer | safe}} ) %>
             chisqNoContCorrection: {
                 el: new radioButton(config, {
                     label: crossTabMultiWay.t('chisqNoContCorrection'),
-                    style: "ml-2",
+                    style: "ms-2",
                     //   dependant_objects: ['chisq'],
                     increment: "chisqNoContCorrection",
                     no: "gpbox1",
@@ -106,7 +106,7 @@ dplyr::select({{@this}}, {{selected.col | safe}}, {{selected.layer | safe}} ) %>
             chisqContCorrection: {
                 el: new radioButton(config, {
                     label: crossTabMultiWay.t('chisqContCorrection'),
-                    style: "ml-2",
+                    style: "ms-2",
                     //  dependant_objects: ['chisq'],
                     increment: "chisqContCorrection",
                     value: "chisqContCorrection",
@@ -118,7 +118,7 @@ dplyr::select({{@this}}, {{selected.col | safe}}, {{selected.layer | safe}} ) %>
                 el: new radioButton(config, {
                     label: crossTabMultiWay.t('chisqSimulatePValues'),
                     increment: "chisqSimulatePValues",
-                    style: "ml-2",
+                    style: "ms-2",
                     //  dependant_objects: ['chisq'],
                     extraction: "ValueAsIs",
                     no: "gpbox1",
@@ -130,7 +130,7 @@ dplyr::select({{@this}}, {{selected.col | safe}}, {{selected.layer | safe}} ) %>
                     no: 'chisqNoOfReplicates',
                     label: crossTabMultiWay.t('chisqNoOfReplicates'),
                     min: 0,
-                    style: "ml-4",
+                    style: "ms-4",
                     max: 999999999999999,
                     step: 1000,
                     value: 2000,
@@ -148,7 +148,7 @@ dplyr::select({{@this}}, {{selected.col | safe}}, {{selected.layer | safe}} ) %>
             mcnemarContCorrection: {
                 el: new checkbox(config, {
                     label: crossTabMultiWay.t('mcnemarContCorrection'),
-                    style: "ml-2",
+                    style: "ms-2",
                     // dependant_objects: ['mcnemar'],
                     newline: true,
                     no: "mcnemarContCorrection",
@@ -167,7 +167,7 @@ dplyr::select({{@this}}, {{selected.col | safe}}, {{selected.layer | safe}} ) %>
             fisherSimulatePValues: {
                 el: new checkbox(config, {
                     label: crossTabMultiWay.t('fisherSimulatePValues'),
-                    style: "ml-2",
+                    style: "ms-2",
                     newline: true,
                     no: "fisherSimulatePValues",
                     extraction: "Boolean",
@@ -178,7 +178,7 @@ dplyr::select({{@this}}, {{selected.col | safe}}, {{selected.layer | safe}} ) %>
                     no: 'fisherNoOfReplicates',
                     label: crossTabMultiWay.t('fisherNoOfReplicates'),
                     min: 0,
-                    style: "ml-4",
+                    style: "ms-4",
                     max: 999999999999999,
                     step: 1000,
                     value: 2000,
@@ -190,7 +190,7 @@ dplyr::select({{@this}}, {{selected.col | safe}}, {{selected.layer | safe}} ) %>
                     no: "fishersAlternative",
                     label: crossTabMultiWay.t('fishersAlternative'),
                     multiple: false,
-                    style: "ml-2",
+                    style: "ms-2",
                     extraction: "NoPrefix|UseComma",
                     options: ["two.sided", "greater", "less"],
                     default: "two.sided"

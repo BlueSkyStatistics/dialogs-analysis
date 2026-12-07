@@ -110,7 +110,7 @@ if ( exists("BSky.pw.tests")) rm(BSky.pw.tests)
                     no: 'simulations',
                     label: kruskalWallisTest.t('simulations'),
                     min: 1,
-                    style: 'ml-2',
+                    style: 'ms-2',
                     max: 9999999,
                     step: 1,
                     value: 10000,
