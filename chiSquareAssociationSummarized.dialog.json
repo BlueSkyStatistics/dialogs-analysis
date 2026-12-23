@@ -1,0 +1,160 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "chiSquareAssociationSummarized",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\n\nlibrary(dplyr)\nlibrary(tidyr)\n\n# Build row_label_col argument safely: if not selected => NULL\nrowLab <- NULL\n{{if (options.selected.row_labels !== undefined && options.selected.row_labels != \"\")}}\nrowLab <- {{selected.row_labels | safe}}\n{{/if}}\n\nres <- BSky_ChiSquare_Association_Summarized(\n  data = {{dataset.name}},\n  table_cols = c({{selected.table_cols | safe}}),\n  row_label_col = rowLab,\n\n  show_counts = {{selected.chk_counts | safe}},\n  show_margins = {{selected.chk_margins | safe}},\n  show_expected = {{selected.chk_expected | safe}},\n  show_contrib = {{selected.chk_contrib | safe}},\n  show_raw_residuals = {{selected.chk_raw_resid | safe}},\n  show_std_residuals = {{selected.chk_std_resid | safe}},\n  show_adj_residuals = {{selected.chk_adj_resid | safe}}\n)\n\nif (exists('res')){\n    # Main combined table (stacked rows)\n    if (!is.null(res$CombinedTable)) {\n    BSkyFormat(\n        res$CombinedTable,\n        singleTableOutputHeader=\"Chi-Square Test for Association: Worksheet rows. Worksheet columns\"\n    )\n    }\n\n    # Chi-square tests table\n    if (!is.null(res$ChiSquareTests)) {\n    BSkyFormat(\n        res$ChiSquareTests,\n        singleTableOutputHeader=\"Chi-Square Test\"\n    )\n    }\n\n    if (exists('res')) rm(res)\n}\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "label_table_cols": {
+      "control": "labelVar",
+      "label": {
+        "t": "label_table_cols"
+      },
+      "style": "mt-2",
+      "h": 6
+    },
+    "table_cols": {
+      "control": "dstVariableList",
+      "label": "",
+      "no": "table_cols",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed"
+    },
+    "label_cell_contents": {
+      "control": "labelVar",
+      "label": {
+        "t": "label_cell_contents"
+      },
+      "style": "mt-3",
+      "h": 6
+    },
+    "chk_counts": {
+      "control": "checkbox",
+      "label": {
+        "t": "opt_counts"
+      },
+      "no": "chk_counts",
+      "state": "checked",
+      "extraction": "Boolean"
+    },
+    "chk_margins": {
+      "control": "checkbox",
+      "label": {
+        "t": "opt_margins"
+      },
+      "no": "chk_margins",
+      "state": "checked",
+      "extraction": "Boolean"
+    },
+    "chk_expected": {
+      "control": "checkbox",
+      "label": {
+        "t": "opt_expected"
+      },
+      "no": "chk_expected",
+      "state": "checked",
+      "extraction": "Boolean"
+    },
+    "chk_contrib": {
+      "control": "checkbox",
+      "label": {
+        "t": "opt_contrib"
+      },
+      "no": "chk_contrib",
+      "state": "checked",
+      "extraction": "Boolean"
+    },
+    "chk_raw_resid": {
+      "control": "checkbox",
+      "label": {
+        "t": "opt_raw_resid"
+      },
+      "no": "chk_raw_resid",
+      "state": "",
+      "extraction": "Boolean"
+    },
+    "chk_std_resid": {
+      "control": "checkbox",
+      "label": {
+        "t": "opt_std_resid"
+      },
+      "no": "chk_std_resid",
+      "state": "",
+      "extraction": "Boolean"
+    },
+    "chk_adj_resid": {
+      "control": "checkbox",
+      "label": {
+        "t": "opt_adj_resid"
+      },
+      "no": "chk_adj_resid",
+      "state": "",
+      "extraction": "Boolean"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "label_table_cols"
+      },
+      {
+        "ref": "table_cols"
+      },
+      {
+        "ref": "label_cell_contents"
+      },
+      {
+        "ref": "chk_counts"
+      },
+      {
+        "ref": "chk_margins"
+      },
+      {
+        "ref": "chk_expected"
+      },
+      {
+        "ref": "chk_contrib"
+      },
+      {
+        "ref": "chk_raw_resid"
+      },
+      {
+        "ref": "chk_std_resid"
+      },
+      {
+        "ref": "chk_adj_resid"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-chi_squared",
+    "modal": "chiSquareAssociationSummarized"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

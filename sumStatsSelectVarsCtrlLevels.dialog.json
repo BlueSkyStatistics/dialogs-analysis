@@ -1,0 +1,76 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "sumStatsSelectVarsCtrlLevels",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nBSky_Dataset_Overview = data.frame(Dataset = c(\"{{dataset.name}}\"),Variables = length(names({{dataset.name}})),Observations = nrow({{dataset.name}}))\nBSky_Summary_By_Variable <- ftable(summary({{dataset.name}}[c({{selected.subsetvars | safe}})], maxsum={{selected.levels | safe}}))\nBSky_Summary_By_Variable[is.na(BSky_Summary_By_Variable[])]=c(\"\")\nBSkyFormat(BSky_Dataset_Overview, singleTableOutputHeader=c(\"Dataset Overview\"))\nBSkyFormat(BSky_Summary_By_Variable, singleTableOutputHeader=c(\"Summary By Variable\"))\n#remove(BSky_Dataset_Overview)\n#remove(BSky_Summary_By_Variable)\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "subsetvars": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "subsetvars"
+      },
+      "no": "subsetvars",
+      "filter": "String|Numeric|Date|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "levels": {
+      "control": "inputSpinner",
+      "no": "levels",
+      "label": {
+        "t": "levels"
+      },
+      "min": 1,
+      "max": 9999999,
+      "required": true,
+      "step": 1,
+      "value": 15,
+      "extraction": "NoPrefix|UseComma"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "subsetvars"
+      },
+      {
+        "ref": "levels"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-sigma-control-variables",
+    "modal": "sumStatsSelectVarsCtrlLevels"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

@@ -1,0 +1,377 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "plotRules",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nlibrary(arules); \nlibrary(arulesViz); \n\nplot({{selected.rulesobj | safe}}, method = \"{{selected.methgrp | safe}}\", engine = \"{{selected.enggrp | safe}}\", shading = {{selected.shgrp | safe}})\n\n"
+  },
+  "controls": {
+    "rulesobj": {
+      "control": "input",
+      "no": "rulesobj",
+      "label": {
+        "t": "rulesobj"
+      },
+      "value": "Rules1",
+      "extraction": "NoPrefix|UseComma",
+      "required": true,
+      "type": "character"
+    },
+    "label1": {
+      "control": "labelVar",
+      "label": {
+        "t": "label1"
+      },
+      "no": "label1",
+      "style": "mt-2",
+      "h": 5
+    },
+    "label2": {
+      "control": "labelVar",
+      "label": {
+        "t": "label2"
+      },
+      "no": "label2",
+      "style": "mt-2",
+      "h": 5
+    },
+    "scatterplot": {
+      "control": "radioButton",
+      "label": {
+        "t": "scatterplot"
+      },
+      "no": "methgrp",
+      "increment": "scatterplot",
+      "value": "scatterplot",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "twokeyplot": {
+      "control": "radioButton",
+      "label": {
+        "t": "twokeyplot"
+      },
+      "no": "methgrp",
+      "increment": "twokeyplot",
+      "value": "two-key plot",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "matrix": {
+      "control": "radioButton",
+      "label": {
+        "t": "matrix"
+      },
+      "no": "methgrp",
+      "increment": "matrix",
+      "value": "matrix",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "matrix3D": {
+      "control": "radioButton",
+      "label": {
+        "t": "matrix3D"
+      },
+      "no": "methgrp",
+      "increment": "matrix3D",
+      "value": "matrix3D",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "graph": {
+      "control": "radioButton",
+      "label": {
+        "t": "graph"
+      },
+      "no": "methgrp",
+      "increment": "graph",
+      "value": "graph",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "paracoord": {
+      "control": "radioButton",
+      "label": {
+        "t": "paracoord"
+      },
+      "no": "methgrp",
+      "increment": "paracoord",
+      "value": "paracoord",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "grouped": {
+      "control": "radioButton",
+      "label": {
+        "t": "grouped"
+      },
+      "no": "methgrp",
+      "increment": "grouped",
+      "value": "grouped matrix",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "mosaic": {
+      "control": "radioButton",
+      "label": {
+        "t": "mosaic"
+      },
+      "no": "methgrp",
+      "increment": "mosaic",
+      "value": "mosaic",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "doubledecker": {
+      "control": "radioButton",
+      "label": {
+        "t": "doubledecker"
+      },
+      "no": "methgrp",
+      "increment": "doubledecker",
+      "value": "doubledecker",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "label3": {
+      "control": "labelVar",
+      "label": {
+        "t": "label3"
+      },
+      "no": "label3",
+      "style": "mt-2",
+      "h": 5
+    },
+    "engggplot2": {
+      "control": "radioButton",
+      "label": {
+        "t": "engggplot2"
+      },
+      "no": "enggrp",
+      "increment": "engggplot2",
+      "value": "ggplot2",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "engdefault": {
+      "control": "radioButton",
+      "label": {
+        "t": "engdefault"
+      },
+      "no": "enggrp",
+      "increment": "engdefault",
+      "value": "default",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "enghtmlwidget": {
+      "control": "radioButton",
+      "label": {
+        "t": "enghtmlwidget"
+      },
+      "no": "enggrp",
+      "increment": "enghtmlwidget",
+      "value": "htmlwidget",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "engbase": {
+      "control": "radioButton",
+      "label": {
+        "t": "engbase"
+      },
+      "no": "enggrp",
+      "increment": "engbase",
+      "value": "base",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "eng3d": {
+      "control": "radioButton",
+      "label": {
+        "t": "eng3d"
+      },
+      "no": "enggrp",
+      "increment": "eng3d",
+      "value": "3d",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "engplotly": {
+      "control": "radioButton",
+      "label": {
+        "t": "engplotly"
+      },
+      "no": "enggrp",
+      "increment": "engplotly",
+      "value": "plotly",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "label4": {
+      "control": "labelVar",
+      "label": {
+        "t": "label4"
+      },
+      "no": "label4",
+      "style": "mt-2",
+      "h": 5
+    },
+    "lift": {
+      "control": "radioButton",
+      "label": {
+        "t": "lift"
+      },
+      "no": "shgrp",
+      "increment": "lift",
+      "value": "\"lift\"",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "support": {
+      "control": "radioButton",
+      "label": {
+        "t": "support"
+      },
+      "no": "shgrp",
+      "increment": "support",
+      "value": "\"support\"",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "confidence": {
+      "control": "radioButton",
+      "label": {
+        "t": "confidence"
+      },
+      "no": "shgrp",
+      "increment": "confidence",
+      "value": "\"confidence\"",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "NA": {
+      "control": "radioButton",
+      "label": {
+        "t": "NA"
+      },
+      "no": "shgrp",
+      "increment": "NA",
+      "value": "NA",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "warn": {
+      "control": "labelVar",
+      "label": {
+        "t": "warn"
+      },
+      "no": "warn",
+      "style": "mt-2",
+      "h": 5
+    }
+  },
+  "layout": {
+    "left": [],
+    "right": [],
+    "bottom": [
+      {
+        "ref": "rulesobj"
+      },
+      {
+        "ref": "label1"
+      },
+      {
+        "ref": "label2"
+      },
+      {
+        "ref": "scatterplot"
+      },
+      {
+        "ref": "twokeyplot"
+      },
+      {
+        "ref": "matrix"
+      },
+      {
+        "ref": "matrix3D"
+      },
+      {
+        "ref": "graph"
+      },
+      {
+        "ref": "paracoord"
+      },
+      {
+        "ref": "grouped"
+      },
+      {
+        "ref": "mosaic"
+      },
+      {
+        "ref": "doubledecker"
+      },
+      {
+        "ref": "label3"
+      },
+      {
+        "ref": "engggplot2"
+      },
+      {
+        "ref": "engdefault"
+      },
+      {
+        "ref": "enghtmlwidget"
+      },
+      {
+        "ref": "engbase"
+      },
+      {
+        "ref": "eng3d"
+      },
+      {
+        "ref": "engplotly"
+      },
+      {
+        "ref": "label4"
+      },
+      {
+        "ref": "lift"
+      },
+      {
+        "ref": "support"
+      },
+      {
+        "ref": "confidence"
+      },
+      {
+        "ref": "NA"
+      },
+      {
+        "ref": "warn"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-line-dot-chart",
+    "modal": "plotRules"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

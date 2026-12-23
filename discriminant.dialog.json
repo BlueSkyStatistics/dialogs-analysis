@@ -1,0 +1,266 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "discriminant",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\n",
+    "snippet1": "\nrequire(heplots)\nrequire(gplots)\n{{selected.modelname | safe}} <- manova(data = {{dataset.name}}, cbind({{selected.tvarbox1 | safe}}) ~ {{selected.tvarbox2 |safe}}{{if(options.selected.blockVar !=\"\")}} + {{selected.blockVar | safe}}{{/if}})\nBSkyDiscriminantSummary <- summary({{selected.modelname | safe}}, test = c(\"{{selected.testStatistic | safe}}\"))\nBSkyFormat(BSkyDiscriminantSummary, \n\tsingleTableOutputHeader=paste(\"discriminant summary, test statistic: \",\"{{selected.testStatistic | safe}}\", sep=\"\" ))\n\n\n#Box's M Test\n\nBSkyBoxMRes <- heplots::boxM(data = {{dataset.name}}, \n\tcbind({{selected.tvarbox1 | safe}}) ~ {{selected.tvarbox2 |safe}})\nBSkyFormat(BSkyBoxMRes, \n\toutputTableIndex = c(tableone=1, tabletwo=2))\n\n{{if (options.selected.displayBoxMDetails == \"TRUE\")}}\n# Display details on Box's M\nBSkyBoxMSummaryRes <- summary(BSkyBoxMRes, quiet=TRUE)\n\nBSkyFormat(BSkyBoxMSummaryRes ,outputTableRenames = c(\"Log of covariance determinants:\", \"Eigenvalues:\", \n\t\"Statistics based on eigenvalues:\"))\n\n{{/if}}\n\n#Univariate statistics\n\nBSkyAOVSummary <- summary.aov({{selected.modelname | safe}})\nBSkyFormat(BSkyAOVSummary, singleTableOutputHeader=\"Summary of analysis of variance\")\n",
+    "snippet2": "\n{{if (options.selected.plotMeansCI == \"TRUE\")}}\n\n#Plot of means\n\ngplots::plotmeans({{selected.tvarbox1 |safe}} ~ {{selected.tvarbox2 |safe}}, \n\tdata = {{dataset.name}}, bars = FALSE, \n\tmain= \"Plot of means x axis:{{selected.tvarbox2 |safe}}, y axis: {{selected.tvarbox1 |safe}}\")\n{{/if}}\n{{if (options.selected.posthocs == \"TRUE\" || options.selected.emm == \"TRUE\")}}\n\n#Univariate statistics (marginal means and posthocs) for {{selected.tvarbox1 |safe}}\n\n#Estimated marginal means for {{selected.tvarbox1 |safe}}\n\nBSkyUnivariateModel <- aov({{selected.tvarbox1 |safe}} ~ {{selected.tvarbox2 |safe}}, data = {{dataset.name}})\nBSkyUnivariateEMM <- emmeans::emmeans(BSkyUnivariateModel, \"{{selected.tvarbox2 |safe}}\")\nBSkyFormat(as.data.frame(BSkyUnivariateEMM), \n\tsingleTableOutputHeader=\"Marginal means for {{selected.tvarbox1 |safe}} by {{selected.tvarbox2 |safe}}\")\n{{if (options.selected.posthocs == \"TRUE\")}}\n\n#Posthocs for {{selected.tvarbox1 |safe}}\n\nBSkyUniContrasts <- emmeans::contrast(BSkyUnivariateEMM, \"pairwise\")\nBSkyFormat(as.data.frame(BSkyUniContrasts), \n\tsingleTableOutputHeader=\"Posthocs for {{selected.tvarbox1 |safe}} by {{selected.tvarbox2 |safe}} (using method = {{selected.combon | safe}})\")\n{{/if}}\n{{/if}}\n{{if (options.selected.levenesTest == \"TRUE\") }}\n\n#Levenes Test\n\nBSkyLeveneTest <- with({{dataset.name}},\n\tcar::leveneTest({{selected.tvarbox1 | safe}}, {{selected.tvarbox2 | safe}}))\nBSkyFormat(as.data.frame(BSkyLeveneTest), \n\tsingleTableOutputHeader = \"Levene's test for homogenity of variances (center=mean) for {{selected.tvarbox1 | safe}} against {{selected.tvarbox2 | safe}}\"){{/if}}\n      ",
+    "snippet3": "\n\n#Removing temporary objects\nif (exists('BSkyDiscriminantSummary')){rm(BSkyDiscriminantSummary)}\nif (exists('BSkyAOVSummary')){rm(BSkyAOVSummary)}\nif (exists('BSkyBoxMRes')){rm(BSkyBoxMRes)}\nif (exists('BSkyBoxMSummaryRes')){rm(BSkyBoxMSummaryRes)}\nif (exists('BSkyUnivariateModel')){rm(BSkyUnivariateModel)}\nif (exists('BSkyUnivariateEMM')){rm(BSkyUnivariateEMM)}\nif (exists('BSkyUniContrasts')){rm(BSkyUniContrasts)}\nif (exists('BSkyLeveneTest')){rm(BSkyLeveneTest)}\n        "
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "modelname": {
+      "control": "input",
+      "no": "modelname",
+      "label": {
+        "t": "modelname"
+      },
+      "placeholder": "",
+      "required": true,
+      "type": "character",
+      "extraction": "TextAsIs",
+      "value": "BSkyDiscriminantModel",
+      "overwrite": "dataset"
+    },
+    "tvarbox1": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "tvarbox1"
+      },
+      "no": "tvarbox1",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ tvarbox1 | safe}}"
+      ]
+    },
+    "tvarbox2": {
+      "control": "dstVariable",
+      "label": {
+        "t": "tvarbox2"
+      },
+      "no": "tvarbox2",
+      "filter": "String|Numeric|Logical|Ordinal|Nominal",
+      "extraction": "NoPrefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ tvarbox2 | safe}}"
+      ]
+    },
+    "blockVar": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "blockVar"
+      },
+      "no": "blockVar",
+      "filter": "String|Numeric|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UsePlus",
+      "r": [
+        "{{ blockVar | safe}}"
+      ]
+    },
+    "testStatistic": {
+      "control": "comboBox",
+      "no": "testStatistic",
+      "label": {
+        "t": "testStatistic"
+      },
+      "multiple": false,
+      "extraction": "NoPrefix|UseComma",
+      "options": [
+        "Hotelling-Lawley",
+        "Pillai",
+        "Roy",
+        "Wilks"
+      ],
+      "default": "Wilks"
+    },
+    "plotMeansCI": {
+      "control": "checkbox",
+      "label": {
+        "t": "plotMeansCI"
+      },
+      "newline": true,
+      "no": "plotMeansCI",
+      "extraction": "Boolean"
+    },
+    "displayBoxMDetails": {
+      "control": "checkbox",
+      "label": {
+        "t": "displayBoxMDetails"
+      },
+      "no": "displayBoxMDetails",
+      "newline": true,
+      "extraction": "Boolean"
+    },
+    "emm": {
+      "control": "checkbox",
+      "label": {
+        "t": "emm"
+      },
+      "newline": true,
+      "no": "emm",
+      "style": "mb-2",
+      "extraction": "Boolean"
+    },
+    "posthocs": {
+      "control": "checkbox",
+      "label": {
+        "t": "posthocs"
+      },
+      "newline": true,
+      "no": "chk3",
+      "extraction": "Boolean"
+    },
+    "levenesTest": {
+      "control": "checkbox",
+      "label": {
+        "t": "levenesTest"
+      },
+      "no": "levenesTest",
+      "newline": true,
+      "extraction": "Boolean"
+    },
+    "label2": {
+      "control": "labelVar",
+      "label": {
+        "t": "label2"
+      },
+      "h": 6
+    },
+    "combon": {
+      "control": "comboBox",
+      "no": "combon",
+      "label": {
+        "t": "combon"
+      },
+      "multiple": false,
+      "extraction": "NoPrefix|UseComma",
+      "options": [
+        "pairwise",
+        "revpairwise",
+        "poly",
+        "trt.vs.ctrl1",
+        "trt.vs.ctrlk",
+        "eff",
+        "def",
+        "consec",
+        "mean_chg"
+      ],
+      "default": "pairwise"
+    },
+    "adjust": {
+      "control": "comboBox",
+      "no": "adjust",
+      "label": {
+        "t": "adjust"
+      },
+      "multiple": false,
+      "extraction": "NoPrefix|UseComma",
+      "options": [
+        "holm",
+        "BY",
+        "bonferroni",
+        "fdr",
+        "hochberg",
+        "BH",
+        "hommel",
+        "none",
+        "mvt",
+        "scheffe",
+        "sidak",
+        "tukey"
+      ],
+      "default": "none"
+    },
+    "MANOVA_options": {
+      "control": "optionsVar",
+      "no": "MANOVA_options",
+      "name": {
+        "t": "options"
+      },
+      "content": [
+        {
+          "ref": "plotMeansCI"
+        },
+        {
+          "ref": "displayBoxMDetails"
+        },
+        {
+          "ref": "emm"
+        },
+        {
+          "ref": "label2"
+        },
+        {
+          "ref": "combon"
+        },
+        {
+          "ref": "adjust"
+        },
+        {
+          "ref": "posthocs"
+        },
+        {
+          "ref": "levenesTest"
+        }
+      ]
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "modelname"
+      },
+      {
+        "ref": "tvarbox1"
+      },
+      {
+        "ref": "tvarbox2"
+      },
+      {
+        "ref": "blockVar"
+      },
+      {
+        "ref": "testStatistic"
+      }
+    ],
+    "bottom": [
+      {
+        "ref": "MANOVA_options"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-manova",
+    "modal": "discriminant"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  },
+  "handlers": "./discriminant.handlers.js"
+}

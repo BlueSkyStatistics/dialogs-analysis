@@ -1,0 +1,313 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "tTestIndependentSamplesTwoNumericVars",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nrequire(effectsize)\n#Summary Statistics\nBSkyFormat (as.data.frame({{dataset.name}} %>% dplyr::select({{selected.tvarbox1 | safe}}, {{selected.tvarbox3 | safe}}) %>% na.omit %>% psych::describe()), singleTableOutputHeader =\"Summary Statistics\" )\n# Running the paired t-test\nBSky_Paired_t_Test = t.test( {{dataset.name}}${{selected.tvarbox1 | safe}}, {{dataset.name}}${{selected.tvarbox3 | safe}}, \n    alternative = '{{selected.gpbox2 | safe}}', conf.level = {{selected.txtbox1 | safe}}, \n    mu = {{selected.txtbox2 | safe}}, var.equal = {{selected.chkbox1 | safe}}, paired = TRUE, data = {{dataset.name}})\nBSkyFormat(BSky_Paired_t_Test)\n{{ if( options.selected.showEffectSizes == \"TRUE\")}}\n{{if (options.selected.cohensd ==\"1\")}}\nBSky_Cohensd_Res <- cohens_d(\"{{selected.tvarbox1 | safe}}\", \"{{selected.tvarbox3 | safe}}\", \n    data = {{dataset.name}}, paired = TRUE, correction = TRUE)\nBSkyFormat(as.data.frame(BSky_Cohensd_Res), \n    singleTableOutputHeader = c(\"Cohen's d results with bias corrected\"))\n{{/if}}\n{{if (options.selected.cohensd == \"0\")}}\nBSky_Cohensd_Res <- cohens_d(\"{{selected.tvarbox1 | safe}}\", \"{{selected.tvarbox3 | safe}}\", \n    data = {{dataset.name}}, paired = TRUE, correction = FALSE)\nBSkyFormat(as.data.frame(BSky_Cohensd_Res), \n    singleTableOutputHeader = c(\"Cohen's d results\"))\n{{/if}}\n{{if (options.selected.hedgesg ==\"1\")}}\nBSky_hedgesg_Res <- hedges_g(\"{{selected.tvarbox1 | safe}}\", \"{{selected.tvarbox3 | safe}}\",\n    data = {{dataset.name}}, paired = TRUE, adjust = TRUE)\nBSkyFormat(as.data.frame(BSky_hedgesg_Res), \n    singleTableOutputHeader = c(\"Hedges' g results with bias corrected\"))\n{{/if}}\n{{if (options.selected.hedgesg == \"0\")}}\nBSky_hedgesg_Res <- hedges_g(\"{{selected.tvarbox1 | safe}}\", \"{{selected.tvarbox3 | safe}}\", \n    data = {{dataset.name}}, paired = TRUE, adjust = FALSE)\nBSkyFormat(as.data.frame(BSky_hedgesg_Res), \n    singleTableOutputHeader = c(\"Hedges' g Results\"))\n{{/if}}\n{{if (options.selected.glassd == \"1\")}}\nBSky_glassd_Res <- glass_delta(\"{{selected.tvarbox1 | safe}}\", \"{{selected.tvarbox3 | safe}}\", \n    data = {{dataset.name}}, correction = TRUE)\nBSkyFormat(as.data.frame(BSky_glassd_Res), \n    singleTableOutputHeader = c(\"Glass's d Results with bias corrected\"))\n{{/if}}\n{{if (options.selected.glassd == \"0\")}}\nBSky_glassd_Res <- glass_delta(\"{{selected.tvarbox1 | safe}}\", \"{{selected.tvarbox3 | safe}}\",\n    data = {{dataset.name}}, correction = FALSE)\nBSkyFormat(as.data.frame(BSky_glassd_Res), \n    singleTableOutputHeader = c(\"Glass's d Results\"))\n{{/if}}\n{{/if}}\n#remove temporary objects\nif (exists('BSky_Paired_t_Test')) rm(BSky_Paired_t_Test)\nif (exists('BSky_Cohensd_Res')) rm(BSky_Cohensd_Res)\nif (exists('BSky_hedgesg_Res')) rm(BSky_hedgesg_Res)\nif (exists('BSky_glassd_Res')) rm(BSky_glassd_Res)\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "tvarbox1": {
+      "control": "dstVariable",
+      "label": {
+        "t": "tvarbox1"
+      },
+      "no": "tvarbox1",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "tvarbox3": {
+      "control": "dstVariable",
+      "label": {
+        "t": "tvarbox3"
+      },
+      "no": "tvarbox3",
+      "filter": "Numeric|Scale",
+      "required": true,
+      "extraction": "NoPrefix|UseComma",
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "label1": {
+      "control": "labelVar",
+      "label": {
+        "t": "label1"
+      },
+      "style": "mt-3",
+      "h": 6
+    },
+    "test1": {
+      "control": "radioButton",
+      "label": {
+        "t": "test1"
+      },
+      "no": "gpbox2",
+      "increment": "test1",
+      "value": "two.sided",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "test2": {
+      "control": "radioButton",
+      "label": {
+        "t": "test2"
+      },
+      "no": "gpbox2",
+      "increment": "test2",
+      "value": "greater",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "test3": {
+      "control": "radioButton",
+      "label": {
+        "t": "test3"
+      },
+      "no": "gpbox2",
+      "increment": "test3",
+      "value": "less",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "chkbox1": {
+      "control": "checkbox",
+      "label": {
+        "t": "chkbox1"
+      },
+      "no": "chkbox1",
+      "extraction": "Boolean"
+    },
+    "txtbox2": {
+      "control": "inputSpinner",
+      "no": "txtbox2",
+      "label": {
+        "t": "txtbox2"
+      },
+      "min": -9999999,
+      "max": 9999999,
+      "step": 1,
+      "value": 0,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "txtbox1": {
+      "control": "inputSpinner",
+      "no": "txtbox1",
+      "label": {
+        "t": "txtbox1"
+      },
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "value": 0.95,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "showEffectSizes": {
+      "control": "checkbox",
+      "label": {
+        "t": "showEffectSizes"
+      },
+      "no": "showEffectSizes",
+      "newline": true,
+      "extraction": "Boolean"
+    },
+    "label3": {
+      "control": "labelVar",
+      "label": {
+        "t": "label3"
+      },
+      "style": "mb-1, mt-1",
+      "h": 6
+    },
+    "cohensdNoCorrection": {
+      "control": "radioButton",
+      "label": {
+        "t": "cohensdNoCorrection"
+      },
+      "no": "cohensd",
+      "increment": "cohensdNoCorrection",
+      "value": "0",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "cohensdCorrect": {
+      "control": "radioButton",
+      "label": {
+        "t": "cohensdCorrect"
+      },
+      "no": "cohensd",
+      "increment": "cohensdCorrect",
+      "value": "1",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "hedgesgNoCorrection": {
+      "control": "radioButton",
+      "label": {
+        "t": "hedgesgNoCorrection"
+      },
+      "no": "hedgesg",
+      "increment": "hedgesgNoCorrection",
+      "value": "0",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "hedgesgCorrect": {
+      "control": "radioButton",
+      "label": {
+        "t": "hedgesgCorrect"
+      },
+      "no": "hedgesg",
+      "increment": "hedgesgCorrect",
+      "value": "1",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "label4": {
+      "control": "labelVar",
+      "label": {
+        "t": "label4"
+      },
+      "style": "mb-1, mt-1",
+      "h": 6
+    },
+    "label5": {
+      "control": "labelVar",
+      "label": {
+        "t": "label5"
+      },
+      "style": "mb-1, mt-1",
+      "h": 6
+    },
+    "glassdNoCorrection": {
+      "control": "radioButton",
+      "label": {
+        "t": "glassdNoCorrection"
+      },
+      "no": "glassd",
+      "increment": "glassdNoCorrection",
+      "value": "0",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "glassdCorrect": {
+      "control": "radioButton",
+      "label": {
+        "t": "glassdCorrect"
+      },
+      "no": "glassd",
+      "increment": "glassdCorrect",
+      "value": "1",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "effects": {
+      "control": "optionsVar",
+      "no": "effects",
+      "name": {
+        "t": "effectsizes"
+      },
+      "content": [
+        {
+          "ref": "showEffectSizes"
+        },
+        {
+          "ref": "label3"
+        },
+        {
+          "ref": "cohensdNoCorrection"
+        },
+        {
+          "ref": "cohensdCorrect"
+        },
+        {
+          "ref": "label4"
+        },
+        {
+          "ref": "hedgesgNoCorrection"
+        },
+        {
+          "ref": "hedgesgCorrect"
+        },
+        {
+          "ref": "label5"
+        },
+        {
+          "ref": "glassdNoCorrection"
+        },
+        {
+          "ref": "glassdCorrect"
+        }
+      ]
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "tvarbox1"
+      },
+      {
+        "ref": "tvarbox3"
+      },
+      {
+        "ref": "label1"
+      },
+      {
+        "ref": "test1"
+      },
+      {
+        "ref": "test2"
+      },
+      {
+        "ref": "test3"
+      },
+      {
+        "ref": "chkbox1"
+      },
+      {
+        "ref": "txtbox2"
+      },
+      {
+        "ref": "txtbox1"
+      }
+    ],
+    "bottom": [
+      {
+        "ref": "effects"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-tp",
+    "modal": "tTestIndependentSamplesTwoNumericVars"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

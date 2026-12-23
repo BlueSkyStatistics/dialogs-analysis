@@ -1,0 +1,264 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "displayRules",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nlibrary(arules); \nlocal(\n    {\n        ## Sorting\n        if( {{selected.dosortingchk | safe}} )\n        {\n            tempsup <- c()\n            if({{selected.suppchk | safe}})\n            {\n                tempsup = c('support')\n            }\n            tempconf <- c()\n            if({{selected.confchk | safe}})\n            {\n                tempconf = c('confidence')\n            }\n            templift <- c()\n            if({{selected.liftchk | safe}})\n            {\n                templift = c('lift')\n            }\n            \n            {{selected.rulename | safe}} <- arules::sort( {{selected.rulename | safe}}, decreasing = {{selected.ordergrp | safe}}, by = c(tempsup, tempconf, templift) )\n        }\n        \n        # Extract LHS\n        lhsitems <- as(lhs({{selected.rulename | safe}}), \"list\")\n        \n        # Extract RHS\n        rhsitems <- as(rhs({{selected.rulename | safe}}), \"list\")\n        \n        # Extract QUALITY( that has support, confidence and lift)\n        qual <- as(quality({{selected.rulename | safe}}), \"list\")\n        \n        # support\n        supp <- qual[[1]] \n        # confidence\n        conf <- qual[[2]] \n        # lift\n        lift <- qual[[3]] \n        \n        #checking rule count\n        recs <- length(supp)\n        if(recs < 1)\n        {\n            print(\"No Rules to Display\")\n            return\n        }\n        \n        fromidx = 1\n        toidx = min( {{selected.rulecount | safe}}, recs)\n        \n        if({{selected.gpbox2 | safe}})\n        {\n            fromidx = min( recs-1, {{selected.from | safe}})\n            toidx = min( recs, {{selected.to | safe}})\n        }\n        \n        #collecting all lists in one list\n        megalist = list(as.character(lhsitems[fromidx:toidx]), as.character(rhsitems[fromidx:toidx]), supp[fromidx:toidx], conf[fromidx:toidx], lift[fromidx:toidx] )\n        \n        #creating data.frame out of the list\n        DF1 <- do.call(cbind, megalist) %>% as.data.frame\n        \n        #changing V1, V2, V3... col names\n        names(DF1) <- c(\"LHS\", \"RHS\", \"Support\", \"Confidence\", \"Lift\")\n        \n        # Formatted printing\n        BSkyFormat(DF1)\n    }\n    )\n\n"
+  },
+  "controls": {
+    "rulename": {
+      "control": "input",
+      "no": "rulename",
+      "label": {
+        "t": "rulename"
+      },
+      "value": "Rules1",
+      "extraction": "NoPrefix|UseComma",
+      "required": true,
+      "type": "character"
+    },
+    "sortopt": {
+      "control": "labelVar",
+      "label": {
+        "t": "sortopt"
+      },
+      "no": "sortopt",
+      "style": "mt-2",
+      "h": 5
+    },
+    "dosortingchk": {
+      "control": "checkbox",
+      "label": {
+        "t": "dosortingchk"
+      },
+      "newline": true,
+      "no": "dosortingchk",
+      "state": "checked",
+      "extraction": "Boolean",
+      "dependant_objects": [
+        "suppchk",
+        "liftchk",
+        "confchk"
+      ]
+    },
+    "sortby": {
+      "control": "labelVar",
+      "label": {
+        "t": "sortby"
+      },
+      "no": "sortby",
+      "style": "mt-3",
+      "h": 5
+    },
+    "suppchk": {
+      "control": "checkbox",
+      "label": {
+        "t": "suppchk"
+      },
+      "newline": true,
+      "no": "suppchk",
+      "state": "",
+      "extraction": "Boolean"
+    },
+    "liftchk": {
+      "control": "checkbox",
+      "label": {
+        "t": "liftchk"
+      },
+      "newline": true,
+      "no": "liftchk",
+      "state": "",
+      "extraction": "Boolean"
+    },
+    "confchk": {
+      "control": "checkbox",
+      "label": {
+        "t": "confchk"
+      },
+      "newline": true,
+      "no": "confchk",
+      "state": "",
+      "extraction": "Boolean"
+    },
+    "sortord": {
+      "control": "labelVar",
+      "label": {
+        "t": "sortord"
+      },
+      "no": "sortord",
+      "style": "mt-3",
+      "h": 5
+    },
+    "increasing": {
+      "control": "radioButton",
+      "label": {
+        "t": "increasing"
+      },
+      "no": "ordergrp",
+      "increment": "increasing",
+      "value": "FALSE",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "decreasing": {
+      "control": "radioButton",
+      "label": {
+        "t": "decreasing"
+      },
+      "no": "ordergrp",
+      "increment": "decreasing",
+      "value": "TRUE",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "noofrules": {
+      "control": "labelVar",
+      "label": {
+        "t": "noofrules"
+      },
+      "no": "noofrules",
+      "style": "mt-2",
+      "h": 5
+    },
+    "numofrule": {
+      "control": "radioButton",
+      "label": {
+        "t": "noofrules"
+      },
+      "no": "gpbox2",
+      "increment": "numofrule",
+      "value": "FALSE",
+      "state": "checked",
+      "extraction": "ValueAsIs",
+      "dependant_objects": [
+        "rulecount"
+      ]
+    },
+    "rulecount": {
+      "control": "inputSpinner",
+      "no": "rulecount",
+      "label": {
+        "t": "rulecount"
+      },
+      "min": 0,
+      "max": 9999999,
+      "step": 1,
+      "value": 20,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "fromto": {
+      "control": "radioButton",
+      "label": {
+        "t": "fromto"
+      },
+      "no": "gpbox2",
+      "increment": "fromto",
+      "value": "",
+      "state": "",
+      "extraction": "ValueAsIs",
+      "dependant_objects": [
+        "from",
+        "to"
+      ]
+    },
+    "from": {
+      "control": "inputSpinner",
+      "no": "from",
+      "label": {
+        "t": "from"
+      },
+      "min": 0,
+      "max": 9999999,
+      "step": 1,
+      "value": 1,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "to": {
+      "control": "inputSpinner",
+      "no": "to",
+      "label": {
+        "t": "to"
+      },
+      "min": 0,
+      "max": 9999999,
+      "step": 1,
+      "value": 10,
+      "extraction": "NoPrefix|UseComma"
+    }
+  },
+  "layout": {
+    "left": [],
+    "right": [],
+    "bottom": [
+      {
+        "ref": "rulename"
+      },
+      {
+        "ref": "sortopt"
+      },
+      {
+        "ref": "dosortingchk"
+      },
+      {
+        "ref": "sortby"
+      },
+      {
+        "ref": "suppchk"
+      },
+      {
+        "ref": "liftchk"
+      },
+      {
+        "ref": "confchk"
+      },
+      {
+        "ref": "sortord"
+      },
+      {
+        "ref": "increasing"
+      },
+      {
+        "ref": "decreasing"
+      },
+      {
+        "ref": "noofrules"
+      },
+      {
+        "ref": "numofrule"
+      },
+      {
+        "ref": "rulecount"
+      },
+      {
+        "ref": "fromto"
+      },
+      {
+        "ref": "from"
+      },
+      {
+        "ref": "to"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": " icon-dialog_inspector",
+    "modal": "displayRules"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

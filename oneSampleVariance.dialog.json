@@ -1,0 +1,250 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "oneSampleVariance",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\n\nlibrary(dplyr)\nlibrary(tidyr)\n\n{{if(options.selected.gpbox_format ==\"wide\")}}\n\nBSkyOneSampleVar <- BSky_one_sample_variance(\n  data_format = \"wide\",\n  cols_to_test = c({{selected.tvarbox_samples | safe}}),\n  response_col = NULL,\n  group_col = NULL,\n  conf_level = {{selected.txt_conf | safe}},\n  alt_hypothesis = \"{{selected.gpbox_alt | safe}}\",\n  hypoth_type = \"{{selected.gpbox_hyp_type | safe}}\",\n  hypoth_value = {{selected.txt_hyp_value | safe}},\n  data_name = \"{{dataset.name}}\"\n)\n\n{{#else}}\n\nBSkyOneSampleVar <- BSky_one_sample_variance(\n  data_format = \"long\",\n  cols_to_test = NULL,\n  response_col = c({{selected.tvarbox_response | safe}}),\n  group_col = c({{selected.groupvar | safe}}),\n  conf_level = {{selected.txt_conf | safe}},\n  alt_hypothesis = \"{{selected.gpbox_alt | safe}}\",\n  hypoth_type = \"{{selected.gpbox_hyp_type | safe}}\",\n  hypoth_value = {{selected.txt_hyp_value | safe}},\n  data_name = \"{{dataset.name}}\"\n)\n\n{{/if}}\n\nif (exists('BSkyOneSampleVar')) rm(BSkyOneSampleVar)\n\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "label_data_format": {
+      "control": "labelVar",
+      "label": {
+        "t": "label_data_format"
+      },
+      "style": "mt-3",
+      "h": 6
+    },
+    "wide": {
+      "control": "radioButton",
+      "label": {
+        "t": "wide"
+      },
+      "no": "gpbox_format",
+      "increment": "wide",
+      "value": "wide",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "long": {
+      "control": "radioButton",
+      "label": {
+        "t": "long"
+      },
+      "no": "gpbox_format",
+      "increment": "long",
+      "value": "long",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "label_samples": {
+      "control": "labelVar",
+      "label": {
+        "t": "label_samples"
+      },
+      "style": "mt-2",
+      "h": 6
+    },
+    "tvarbox_samples": {
+      "control": "dstVariableList",
+      "label": "",
+      "no": "tvarbox_samples",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed"
+    },
+    "tvarbox_response": {
+      "control": "dstVariable",
+      "label": {
+        "t": "label_response"
+      },
+      "no": "tvarbox_response",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed"
+    },
+    "groupvar": {
+      "control": "dstVariable",
+      "label": {
+        "t": "label_group"
+      },
+      "no": "groupvar",
+      "filter": "Nominal|Ordinal|Factor",
+      "extraction": "NoPrefix|UseComma|Enclosed"
+    },
+    "label_hyp_test": {
+      "control": "labelVar",
+      "label": {
+        "t": "label_hyp_test"
+      },
+      "style": "mt-3",
+      "h": 6
+    },
+    "hyp_sd": {
+      "control": "radioButton",
+      "label": {
+        "t": "hyp_sd"
+      },
+      "no": "gpbox_hyp_type",
+      "increment": "sd",
+      "value": "sd",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "hyp_var": {
+      "control": "radioButton",
+      "label": {
+        "t": "hyp_var"
+      },
+      "no": "gpbox_hyp_type",
+      "increment": "var",
+      "value": "var",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "txt_hyp_value": {
+      "control": "inputSpinner",
+      "no": "txt_hyp_value",
+      "label": {
+        "t": "value_label"
+      },
+      "min": 0,
+      "max": 1000000000000,
+      "step": 0.1,
+      "value": 1,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "txt_conf": {
+      "control": "inputSpinner",
+      "no": "txt_conf",
+      "label": {
+        "t": "label_conf"
+      },
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "value": 0.95,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "label_alt": {
+      "control": "labelVar",
+      "label": {
+        "t": "label_alt"
+      },
+      "style": "mt-2",
+      "h": 6
+    },
+    "alt1": {
+      "control": "radioButton",
+      "label": {
+        "t": "alt1"
+      },
+      "no": "gpbox_alt",
+      "increment": "twosided",
+      "value": "two.sided",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "alt2": {
+      "control": "radioButton",
+      "label": {
+        "t": "alt2"
+      },
+      "no": "gpbox_alt",
+      "increment": "greater",
+      "value": "greater",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "alt3": {
+      "control": "radioButton",
+      "label": {
+        "t": "alt3"
+      },
+      "no": "gpbox_alt",
+      "increment": "less",
+      "value": "less",
+      "state": "",
+      "extraction": "ValueAsIs"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "label_data_format"
+      },
+      {
+        "ref": "wide"
+      },
+      {
+        "ref": "long"
+      },
+      {
+        "ref": "label_samples"
+      },
+      {
+        "ref": "tvarbox_samples"
+      },
+      {
+        "ref": "tvarbox_response"
+      },
+      {
+        "ref": "groupvar"
+      },
+      {
+        "ref": "label_hyp_test"
+      },
+      {
+        "ref": "hyp_sd"
+      },
+      {
+        "ref": "hyp_var"
+      },
+      {
+        "ref": "txt_hyp_value"
+      },
+      {
+        "ref": "txt_conf"
+      },
+      {
+        "ref": "label_alt"
+      },
+      {
+        "ref": "alt1"
+      },
+      {
+        "ref": "alt2"
+      },
+      {
+        "ref": "alt3"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-variance",
+    "modal": "oneSampleVariance"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

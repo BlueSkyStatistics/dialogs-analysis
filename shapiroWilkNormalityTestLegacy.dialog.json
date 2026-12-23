@@ -1,0 +1,60 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "shapiroWilkNormalityTestLegacy",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nBSkyResults <-BSky_Shapiro_Wilk_normality_test(vars = c({{selected.tvarbox1 | safe}}), dataset=c('{{dataset.name}}'))\nBSkyFormat(BSkyResults)\n#remove (BSkyResults)\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "tvarbox1": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "tvarbox1"
+      },
+      "no": "tvarbox1",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "tvarbox1"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-sw",
+    "modal": "shapiroWilkNormalityTestLegacy"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "andersonDarling",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "splitProcessing": false,
+  "templates": {
+    "main": "\n#Runs an Anderson-Darling Test for the composite hypothesis of normality for variable: {{selected.varname | safe}}\n\n\nBSkyResults <- nortest::ad.test(x={{dataset.name}}${{selected.varname | safe}})\nBSkyFormat( BSkyResults, outputTableIndex = c(tableone=1), outputTableRenames = c(\"Anderson-Darling Test results for variable: {{selected.varname | safe}}\"))\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "trg": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "trg"
+      },
+      "no": "trg",
+      "filter": "|Numeric|Scale",
+      "extraction": "Prefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "trg"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-gaussian-function",
+    "modal": "andersonDarling"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  },
+  "handlers": "./andersonDarling.handlers.js"
+}

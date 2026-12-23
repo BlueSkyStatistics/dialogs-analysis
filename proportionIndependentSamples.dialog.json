@@ -1,0 +1,148 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "proportionIndependentSamples",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nrequire(RcmdrMisc)\nBSky_Factor_Variable_Count_Table = xtabs(~{{selected.tvarbox1 | safe}} +{{selected.response | safe}}, data= {{dataset.name}})\nBSkyFormat(rowPercents(BSky_Factor_Variable_Count_Table), singleTableOutputHeader=\"Percentage Table\" )\nBSky_Two_Sample_Proportion_Test = prop.test((BSky_Factor_Variable_Count_Table), alternative='{{selected.gpbox2 | safe}}', conf.level={{selected.txtbox1 | safe}}, correct={{selected.chkbox1 | safe}})\nBSkyFormat(BSky_Two_Sample_Proportion_Test)\n#remove(BSky_Factor_Variable_Count_Table)\n#remove(BSky_Two_Sample_Proportion_Test)\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "tvarbox1": {
+      "control": "dstVariable",
+      "label": {
+        "t": "tvarbox1"
+      },
+      "no": "tvarbox1",
+      "filter": "Numeric|Logical|Ordinal|Nominal",
+      "extraction": "NoPrefix|UsePlus",
+      "required": true
+    },
+    "response": {
+      "control": "dstVariable",
+      "label": {
+        "t": "response"
+      },
+      "no": "response",
+      "filter": "Numeric|Logical|Ordinal(with 2 levels)|Nominal(with 2 levels)",
+      "extraction": "NoPrefix|UseComma",
+      "required": true
+    },
+    "label1": {
+      "control": "labelVar",
+      "label": {
+        "t": "label1"
+      },
+      "h": 6
+    },
+    "test1": {
+      "control": "radioButton",
+      "label": {
+        "t": "test1"
+      },
+      "no": "gpbox2",
+      "increment": "twosided",
+      "value": "two.sided",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "test2": {
+      "control": "radioButton",
+      "label": {
+        "t": "test2"
+      },
+      "no": "gpbox2",
+      "increment": "greater",
+      "value": "greater",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "test3": {
+      "control": "radioButton",
+      "label": {
+        "t": "test3"
+      },
+      "no": "gpbox2",
+      "increment": "less",
+      "value": "less",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "txtbox1": {
+      "control": "inputSpinner",
+      "no": "txtbox1",
+      "label": {
+        "t": "txtbox1"
+      },
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "value": 0.95,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "chkbox1": {
+      "control": "checkbox",
+      "label": {
+        "t": "chkbox1"
+      },
+      "no": "chkbox1",
+      "extraction": "Boolean"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "tvarbox1"
+      },
+      {
+        "ref": "response"
+      },
+      {
+        "ref": "label1"
+      },
+      {
+        "ref": "test1"
+      },
+      {
+        "ref": "test2"
+      },
+      {
+        "ref": "test3"
+      },
+      {
+        "ref": "txtbox1"
+      },
+      {
+        "ref": "chkbox1"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-p2",
+    "modal": "proportionIndependentSamples"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

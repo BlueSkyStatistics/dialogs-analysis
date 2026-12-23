@@ -1,0 +1,147 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "KMeansCluster",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\n#Run the cluster analysis\nBSkyKmeansRes<-BSkyKMeans  (vars=c({{selected.destination | safe}}), centers={{selected.clusters | safe}}, iter.max = {{selected.iterations | safe}}, num.seeds = {{selected.seeds | safe}}, storeClusterInDataset ={{selected.storeClusterInDataset | safe}}, varNameForCluster=\"{{selected.variablename | safe}}\",dataset='{{dataset.name}}') \n#Display results in the output\nBSkyFormat(BSkyKmeansRes)\n#Bi plot\nif ({{selected.biplot | safe}}) {BSkyBiPlot(vars=c({{selected.destination | safe}}), dataset='{{dataset.name}}') }\n#Store cluster numbers in the dataset\nBSkyLoadRefresh(\"{{dataset.name}}\", {{selected.storeClusterInDataset | safe}})\n            "
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "destination": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "destination"
+      },
+      "no": "destination",
+      "filter": "Numeric|Scale",
+      "required": true,
+      "extraction": "NoPrefix|UseComma|Enclosed",
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "clusters": {
+      "control": "inputSpinner",
+      "no": "clusters",
+      "label": {
+        "t": "clusters"
+      },
+      "min": 1,
+      "max": 9999999,
+      "step": 1,
+      "value": 2,
+      "required": true,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "seeds": {
+      "control": "inputSpinner",
+      "no": "seeds",
+      "label": {
+        "t": "seeds"
+      },
+      "min": 1,
+      "max": 9999999,
+      "step": 1,
+      "value": 10,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "iterations": {
+      "control": "inputSpinner",
+      "no": "iterations",
+      "label": {
+        "t": "iterations"
+      },
+      "min": 1,
+      "max": 9999999,
+      "step": 1,
+      "value": 10,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "storeClusterInDataset": {
+      "control": "checkbox",
+      "label": {
+        "t": "storeClusterInDataset"
+      },
+      "no": "storeClusterInDataset",
+      "required": true,
+      "dependant_objects": [
+        "variablename"
+      ],
+      "extraction": "Boolean"
+    },
+    "variablename": {
+      "control": "input",
+      "no": "variablename",
+      "label": {
+        "t": "variablename"
+      },
+      "placeholder": "",
+      "ml": 4,
+      "extraction": "TextAsIs",
+      "value": "",
+      "type": "character"
+    },
+    "biplot": {
+      "control": "checkbox",
+      "label": {
+        "t": "biplot"
+      },
+      "no": "biplot",
+      "extraction": "Boolean"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "destination"
+      },
+      {
+        "ref": "clusters"
+      },
+      {
+        "ref": "seeds"
+      },
+      {
+        "ref": "iterations"
+      },
+      {
+        "ref": "storeClusterInDataset"
+      },
+      {
+        "ref": "variablename"
+      },
+      {
+        "ref": "biplot"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-cluster",
+    "modal": "KMeansCluster"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

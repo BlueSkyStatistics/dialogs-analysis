@@ -1,0 +1,280 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "multiDimensionalScaling",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nrequire(MASS)\n{{if (options.selected.gpbox1 == \"betRows\")}}\nmds.distances <- dist( x = {{dataset.name}}[, c({{selected.destination | safe}})] ,method = \"{{selected.computationMethod | safe}}\" {{if (options.selected.computationMethod ==\"minkowski\")}}, p ={{selected.power | safe}} {{/if}})\n{{#else}}\nmds.distances <- dist( x = base::t({{dataset.name}}[, c({{selected.destination | safe}})]) ,method = \"{{selected.computationMethod | safe}}\" {{if (options.selected.computationMethod ==\"minkowski\")}}, p ={{selected.power | safe}} {{/if}})\n{{/if}}\n{{if (options.selected.dispDist == \"TRUE\")}}\n\nBSkyprint.dist(mds.distances)\n{{/if}}\n{{if (options.selected.scalingMethod ==\"Classical(metric)\")}} mds.results <- stats::cmdscale( d = mds.distances, k ={{selected.maxDimensions | safe}}, eig = TRUE){{/if}}\n{{if (options.selected.scalingMethod ==\"Kruskal (non-metric)\")}}mds.results <- MASS::isoMDS( d = mds.distances, k ={{selected.maxDimensions | safe}}, maxit ={{selected.maxIter | safe}}){{/if}}\n{{if (options.selected.scalingMethod ==\"Sammon (non-linear)\")}}mds.results <- MASS::sammon( d = mds.distances, k ={{selected.maxDimensions | safe}}, niter ={{selected.maxIter | safe}}){{/if}}\n\ncolnames(mds.results$points) <- paste (\"Dim.\",seq(1:{{selected.maxDimensions | safe}}), sep=\"\")\n#Display dimensions\nBSkyFormat(mds.results$points, singleTableOutputHeader = \"Dimensions\" )\n{{if (options.selected.scalingMethod == \"Classical(metric)\")}}\n#Display eigen values\nBSkyFormat(data.frame(Values = round(mds.results$eig[round(mds.results$eig) > 0], digits = BSkyGetDecimalDigitSetting())), singleTableOutputHeader = \"Eigen values\", perTableFooter = c(\"We only display eigen values > 0\"))\n#Screeplot\noptions(scipen=999)\nplot(round(mds.results$eig, digits = BSkyGetDecimalDigitSetting()), type=\"l\", ylab=\"Eigen values\", main =\"Screeplot\")\noptions(scipen=0)\n#Goodness of fit test\nBSkyFormat(mds.results$GOF, singleTableOutputHeader = \"Goodness of fit\")\n{{#else}}\n#Goodness of fit test\ncat(paste(\"Stress:\",format( round(mds.results$stress, digits = BSkyGetDecimalDigitSetting()), scientific=FALSE )))\n{{/if}}\n#Plot dimensions\n{{if (options.selected.plotResults ==\"TRUE\")}}\n{\n    plot(mds.results[[\"points\"]],\n            main=\"Multidimensional scaling\",\n            sub=\"Solution with {{selected.maxDimensions | safe}} dimensions ({{selected.scalingMethod | safe}})\")\n    text(mds.results[[\"points\"]],\n            rownames(mds.results[[\"points\"]]),\n            cex={{selected.textSize | safe}},\n            pos={{if(options.selected.textPos ==\"Below point\")}}1{{/if}}{{if(options.selected.textPos ==\"Left to point\")}}2{{/if}}{{if(options.selected.textPos ==\"Above point\")}}3{{/if}}{{if(options.selected.textPos ==\"Right to point\")}}4{{/if}})\n}\n{{/if}}\n{{if (options.selected.datasetName != \"\")}}\n.GlobalEnv${{selected.datasetName | safe}} = as.data.frame(mds.results[[\"points\"]])\nBSkyLoadRefresh(bskyDatasetName=\"{{selected.datasetName | safe}}\")\n\n{{/if}}\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move",
+      "scroll": true
+    },
+    "destination": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "destination"
+      },
+      "no": "destination",
+      "filter": "String|Numeric|Date|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "maxDimensions": {
+      "control": "inputSpinner",
+      "no": "maxDimensions",
+      "label": {
+        "t": "maxDimensions"
+      },
+      "min": 2,
+      "max": 999999,
+      "step": 1,
+      "value": 2,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "label1": {
+      "control": "labelVar",
+      "no": "label1",
+      "style": "mt-3",
+      "label": {
+        "t": "label1"
+      },
+      "h": 5
+    },
+    "betRows": {
+      "control": "radioButton",
+      "label": {
+        "t": "betRows"
+      },
+      "no": "gpbox1",
+      "increment": "betRows",
+      "value": "betRows",
+      "style": "mb-2",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "betVariables": {
+      "control": "radioButton",
+      "label": {
+        "t": "betVariables"
+      },
+      "no": "gpbox1",
+      "increment": "betVariables",
+      "value": "betVariables",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "dispDist": {
+      "control": "checkbox",
+      "label": {
+        "t": "dispDist"
+      },
+      "no": "dispDist",
+      "bs_type": "valuebox",
+      "newline": true,
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE"
+    },
+    "computationMethod": {
+      "control": "comboBox",
+      "no": "computationMethod",
+      "label": {
+        "t": "computationMethod"
+      },
+      "multiple": false,
+      "extraction": "NoPrefix|UseComma",
+      "options": [
+        "euclidean",
+        "maximum",
+        "manhattan",
+        "canberra",
+        "binary",
+        "minkowski"
+      ],
+      "default": "euclidean"
+    },
+    "power": {
+      "control": "inputSpinner",
+      "no": "power",
+      "label": {
+        "t": "power"
+      },
+      "min": 2,
+      "max": 999999,
+      "style": "mb-3",
+      "step": 1,
+      "value": 2,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "label2": {
+      "control": "labelVar",
+      "no": "label2",
+      "label": {
+        "t": "label2"
+      },
+      "h": 5
+    },
+    "scalingMethod": {
+      "control": "comboBox",
+      "no": "scalingMethod",
+      "label": {
+        "t": "scalingMethod"
+      },
+      "multiple": false,
+      "extraction": "NoPrefix|UseComma",
+      "options": [
+        "Classical(metric)",
+        "Kruskal (non-metric)",
+        "Sammon (non-linear)"
+      ],
+      "default": "Classical(metric)"
+    },
+    "maxIter": {
+      "control": "inputSpinner",
+      "no": "maxIter",
+      "label": {
+        "t": "maxIter"
+      },
+      "min": 2,
+      "max": 999999,
+      "step": 1,
+      "value": 100,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "plotResults": {
+      "control": "checkbox",
+      "label": {
+        "t": "plotResults"
+      },
+      "no": "plotResults",
+      "bs_type": "valuebox",
+      "newline": true,
+      "style": "mt-3",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE"
+    },
+    "textSize": {
+      "control": "inputSpinner",
+      "no": "textSize",
+      "label": {
+        "t": "textSize"
+      },
+      "min": 0,
+      "max": 999999,
+      "style": "ms-3",
+      "step": 1,
+      "value": 0.85,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "textPos": {
+      "control": "comboBox",
+      "no": "textPos",
+      "label": {
+        "t": "textPos"
+      },
+      "multiple": false,
+      "style": "ms-4",
+      "extraction": "NoPrefix|UseComma",
+      "options": [
+        "Below point",
+        "Left to point",
+        "Above point",
+        "Right to point"
+      ],
+      "default": "Below point"
+    },
+    "datasetName": {
+      "control": "input",
+      "no": "datasetName",
+      "label": {
+        "t": "datasetName"
+      },
+      "placeholder": "",
+      "extraction": "TextAsIs",
+      "type": "character",
+      "value": "",
+      "overwrite": "dataset"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "destination"
+      },
+      {
+        "ref": "maxDimensions"
+      },
+      {
+        "ref": "label1"
+      },
+      {
+        "ref": "betVariables"
+      },
+      {
+        "ref": "betRows"
+      },
+      {
+        "ref": "dispDist"
+      },
+      {
+        "ref": "computationMethod"
+      },
+      {
+        "ref": "power"
+      },
+      {
+        "ref": "label2"
+      },
+      {
+        "ref": "scalingMethod"
+      },
+      {
+        "ref": "maxIter"
+      },
+      {
+        "ref": "datasetName"
+      },
+      {
+        "ref": "plotResults"
+      },
+      {
+        "ref": "textSize"
+      },
+      {
+        "ref": "textPos"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-ruler",
+    "modal": "multiDimensionalScaling"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

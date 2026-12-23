@@ -1,0 +1,412 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "crossTabMultiWay",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "splitProcessing": false,
+  "templates": {
+    "main": "#Create the crosstab\n{{each(options.selected.row)}}\n{{dataset.name}} %>%\ndplyr::select({{@this}}, {{selected.col | safe}}, {{selected.layer | safe}} ) %>%\n    BSkyCrossTable(\n            chisq = {{selected.chisq | safe}},\n            chisqCorrect = {{if (options.selected.gpbox1 ==\"chisqContCorrection\")}}TRUE{{#else}}FALSE{{/if}},\n            chisqSimulate = {{if (options.selected.gpbox1 ==\"chisqSimulatePValues\")}}TRUE{{#else}}FALSE{{/if}},\n            chisqNoOfSimulations = {{selected.chisqNoOfReplicates | safe}},\n            fisher = {{selected.fisher | safe}},\n            fisherSimulate = {{selected.fisherSimulatePValues | safe}},\n            fisherNoOfSimulations = {{selected.fisherNoOfReplicates | safe}},\n            fisherAlternate = \"{{selected.fishersAlternative | safe}}\",\n            mcnemar={{selected.mcnemar | safe}}, \n            mcnemarCorrect={{selected.mcnemarContCorrection | safe}}, \n            prop.r={{selected.rowpercent | safe}}, \n            prop.c={{selected.colpercent | safe}},\n            resid={{selected.unstandardized | safe}}, \n            sresid={{selected.standardized | safe}}, \n            asresid={{selected.adjusted | safe}},\n            expected={{selected.expected | safe}}, \n            long_table = {{selected.longTbl | safe}},\n            {{selected.weight | safe}}\n            datasetname='{{dataset.name}}') %>%\n                BSkyFormat()   \n{{/each}}               \n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move",
+      "scroll": true
+    },
+    "label6": {
+      "control": "labelVar",
+      "no": "label6",
+      "label": {
+        "t": "label6"
+      },
+      "h": 5
+    },
+    "row": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "rowlabel"
+      },
+      "no": "row",
+      "filter": "Numeric|Ordinal|Nominal",
+      "extraction": "NoPrefix|UseComma",
+      "required": true
+    },
+    "column": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "collabel"
+      },
+      "no": "column",
+      "filter": "Numeric|Ordinal|Nominal",
+      "extraction": "NoPrefix|UseComma",
+      "required": true
+    },
+    "layer": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "layerlabel"
+      },
+      "no": "layer",
+      "filter": "Numeric|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma"
+    },
+    "weight": {
+      "control": "dstVariable",
+      "label": {
+        "t": "weightlabel"
+      },
+      "no": "weight",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed",
+      "wrapped": "weight=c(%val%),\n"
+    },
+    "label1": {
+      "control": "labelVar",
+      "no": "label1",
+      "label": {
+        "t": "label1"
+      },
+      "h": 5
+    },
+    "chisq": {
+      "control": "checkbox",
+      "label": {
+        "t": "chisqlabel"
+      },
+      "style": "mt-2",
+      "no": "chisq",
+      "extraction": "Boolean"
+    },
+    "chisqNoContCorrection": {
+      "control": "radioButton",
+      "label": {
+        "t": "chisqNoContCorrection"
+      },
+      "style": "ms-2",
+      "increment": "chisqNoContCorrection",
+      "no": "gpbox1",
+      "value": "chisqNoContCorrection",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "chisqContCorrection": {
+      "control": "radioButton",
+      "label": {
+        "t": "chisqContCorrection"
+      },
+      "style": "ms-2",
+      "increment": "chisqContCorrection",
+      "value": "chisqContCorrection",
+      "no": "gpbox1",
+      "extraction": "ValueAsIs"
+    },
+    "chisqSimulatePValues": {
+      "control": "radioButton",
+      "label": {
+        "t": "chisqSimulatePValues"
+      },
+      "increment": "chisqSimulatePValues",
+      "style": "ms-2",
+      "extraction": "ValueAsIs",
+      "no": "gpbox1",
+      "value": "chisqSimulatePValues"
+    },
+    "chisqNoOfReplicates": {
+      "control": "inputSpinner",
+      "no": "chisqNoOfReplicates",
+      "label": {
+        "t": "chisqNoOfReplicates"
+      },
+      "min": 0,
+      "style": "ms-4",
+      "max": 999999999999999,
+      "step": 1000,
+      "value": 2000,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "mcnemar": {
+      "control": "checkbox",
+      "label": {
+        "t": "mcnemar"
+      },
+      "no": "mcnemar",
+      "style": "mt-4",
+      "extraction": "Boolean"
+    },
+    "mcnemarContCorrection": {
+      "control": "checkbox",
+      "label": {
+        "t": "mcnemarContCorrection"
+      },
+      "style": "ms-2",
+      "newline": true,
+      "no": "mcnemarContCorrection",
+      "extraction": "Boolean"
+    },
+    "fisher": {
+      "control": "checkbox",
+      "label": {
+        "t": "fisher"
+      },
+      "no": "fisher",
+      "style": "mt-4",
+      "newline": true,
+      "extraction": "Boolean"
+    },
+    "fisherSimulatePValues": {
+      "control": "checkbox",
+      "label": {
+        "t": "fisherSimulatePValues"
+      },
+      "style": "ms-2",
+      "newline": true,
+      "no": "fisherSimulatePValues",
+      "extraction": "Boolean"
+    },
+    "fisherNoOfReplicates": {
+      "control": "inputSpinner",
+      "no": "fisherNoOfReplicates",
+      "label": {
+        "t": "fisherNoOfReplicates"
+      },
+      "min": 0,
+      "style": "ms-4",
+      "max": 999999999999999,
+      "step": 1000,
+      "value": 2000,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "fishersAlternative": {
+      "control": "comboBox",
+      "no": "fishersAlternative",
+      "label": {
+        "t": "fishersAlternative"
+      },
+      "multiple": false,
+      "style": "ms-2",
+      "extraction": "NoPrefix|UseComma",
+      "options": [
+        "two.sided",
+        "greater",
+        "less"
+      ],
+      "default": "two.sided"
+    },
+    "label2": {
+      "control": "labelVar",
+      "no": "label2",
+      "label": {
+        "t": "label2"
+      },
+      "h": 5
+    },
+    "unstandardized": {
+      "control": "checkbox",
+      "label": {
+        "t": "unstandardized"
+      },
+      "no": "unstandardized",
+      "extraction": "Boolean"
+    },
+    "standardized": {
+      "control": "checkbox",
+      "label": {
+        "t": "standardized"
+      },
+      "no": "standardized",
+      "extraction": "Boolean"
+    },
+    "adjusted": {
+      "control": "checkbox",
+      "label": {
+        "t": "adjusted"
+      },
+      "no": "adjusted",
+      "extraction": "Boolean"
+    },
+    "label3": {
+      "control": "labelVar",
+      "no": "label3",
+      "label": {
+        "t": "label3"
+      },
+      "h": 5
+    },
+    "rowpercent": {
+      "control": "checkbox",
+      "label": {
+        "t": "rowpercent"
+      },
+      "no": "rowpercent",
+      "extraction": "Boolean"
+    },
+    "colpercent": {
+      "control": "checkbox",
+      "label": {
+        "t": "colpercent"
+      },
+      "no": "colpercent",
+      "extraction": "Boolean"
+    },
+    "label4": {
+      "control": "labelVar",
+      "no": "label4",
+      "label": {
+        "t": "label4"
+      },
+      "h": 5
+    },
+    "expected": {
+      "control": "checkbox",
+      "label": {
+        "t": "expected"
+      },
+      "no": "expected",
+      "extraction": "Boolean"
+    },
+    "label5": {
+      "control": "labelVar",
+      "no": "label5",
+      "label": {
+        "t": "label5"
+      },
+      "h": 5
+    },
+    "longTbl": {
+      "control": "checkbox",
+      "label": {
+        "t": "longTbl"
+      },
+      "no": "longTbl",
+      "extraction": "Boolean"
+    },
+    "barchart_options": {
+      "control": "optionsVar",
+      "no": "barchart_options",
+      "content": [
+        {
+          "ref": "label1"
+        },
+        {
+          "ref": "chisq"
+        },
+        {
+          "ref": "chisqNoContCorrection"
+        },
+        {
+          "ref": "chisqContCorrection"
+        },
+        {
+          "ref": "chisqSimulatePValues"
+        },
+        {
+          "ref": "chisqNoOfReplicates"
+        },
+        {
+          "ref": "mcnemar"
+        },
+        {
+          "ref": "mcnemarContCorrection"
+        },
+        {
+          "ref": "fisher"
+        },
+        {
+          "ref": "fisherSimulatePValues"
+        },
+        {
+          "ref": "fisherNoOfReplicates"
+        },
+        {
+          "ref": "fishersAlternative"
+        },
+        {
+          "ref": "label2"
+        },
+        {
+          "ref": "unstandardized"
+        },
+        {
+          "ref": "standardized"
+        },
+        {
+          "ref": "adjusted"
+        },
+        {
+          "ref": "label3"
+        },
+        {
+          "ref": "rowpercent"
+        },
+        {
+          "ref": "colpercent"
+        },
+        {
+          "ref": "label4"
+        },
+        {
+          "ref": "expected"
+        },
+        {
+          "ref": "label5"
+        },
+        {
+          "ref": "longTbl"
+        }
+      ]
+    }
+  },
+  "layout": {
+    "head": [
+      {
+        "ref": "label6"
+      }
+    ],
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "row"
+      },
+      {
+        "ref": "column"
+      },
+      {
+        "ref": "layer"
+      },
+      {
+        "ref": "weight"
+      }
+    ],
+    "bottom": [
+      {
+        "ref": "barchart_options"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-crosstab",
+    "modal": "crossTabMultiWay",
+    "datasetRequired": true
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  },
+  "handlers": "./crossTabMultiWay.handlers.js"
+}

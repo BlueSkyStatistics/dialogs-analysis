@@ -1,0 +1,140 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "ANCOVA",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nrequire(car)\nrequire(ggplot2)\nlocal({\n#We first generate an Anova table with the interaction term. The goal is to examine whether the interaction term is not significant i.e. the slopes of the dependent variable against the covariate for each level of the fixed factor is not different. We use the Anova package in the car package to generate this Anova table.\nmodelWithInteraction = lm ({{selected.tvarbox1 | safe}} ~ {{selected.tvarbox2 | safe}} + {{selected.blockVar | safe}} + {{selected.tvarbox2 | safe}}:{{selected.blockVar | safe}}, data = {{dataset.name}})\nBSkyFormat(as.data.frame(Anova(modelWithInteraction, type=\"II\")),decimalDigitsRounding=4,engNotationSetting=4,singleTableOutputHeader=paste(\"ANCOVA table testing homogeneity of slopes\",c(\"{{selected.blockVar | safe}}\")))\n# We then regenerate the Anova table controlling for the interaction term to determine whether the intercepts of the dependent variable against the covariate for each level of the fixed factor are different. \nmodelInteractionCtrl = lm ({{selected.tvarbox1 | safe}} ~ {{selected.tvarbox2 | safe}}+{{selected.blockVar | safe}}, data = {{dataset.name}})\nBSkyFormat(as.data.frame(Anova(modelInteractionCtrl)), decimalDigitsRounding=4, singleTableOutputHeader=paste (\"ANCOVA table assuming homogeneity of slopes\", c('{{selected.blockVar | safe}}')))\n#We provide the option to generating a scatter plot for of dependent variable against the covariate variable for each level of the fixed factor\n    if ({{selected.chk3 | safe}})\n    {\n        print(ggplot({{dataset.name}},aes(x = {{selected.blockVar | safe}},y ={{selected.tvarbox1 | safe}},color = {{selected.tvarbox2 | safe}})) + geom_point() + labs(x = \"{{selected.blockVar | safe}}\",y = \"{{selected.tvarbox1 | safe}}\",color = \"{{selected.tvarbox2 | safe}}\") +geom_smooth(method =\"lm\",se=TRUE) +ggtitle(paste('Scatter plot of the response variable', c('{{selected.tvarbox1 | safe}}'), 'against the covariate variable' ,c('{{selected.blockVar | safe}}'),'\nusing separate symbols for each level of the factor variable \n(lines should have the same slope)' ,c('{{selected.tvarbox2 | safe}}') ) + {{selected.BSkyThemes | safe}}))\n    }\n    # We provide the option to plot the residuals vs. fitted plot For the model where we have controlled the interaction term. The residuals should be unbiased and homoscedastic.\n    if ({{selected.chk2  | safe}})\n    {\n        plot(modelInteractionCtrl$fitted,modelInteractionCtrl$res,xlab=\"Fitted\",ylab=\"Residuals\", main =\"A plot of residuals vs. fitted values.\n(The residuals should be unbiased and homoscedastic.)\")\n    }\n    # We provide the option to generate a histogram for the residuals for model where we have controlled the interaction term. (Distribution should be approx normal).\n    if ({{selected.chk4 | safe}})\n    {\n        print (qplot(modelInteractionCtrl$residuals, bins=9,geom=\"histogram\",ylab='Counts',xlab='Residuals', main ='Histogram of Residuals \n(Distribution should be approx normal)')) \n    }\n    # Summarizing the model\n    if ({{selected.chk5 | safe}})\n    {\n        cat(paste (\"Model summary controlling for interaction variable\", c('{{selected.blockVar | safe}}')))\n        BSkyFormat(summary(modelInteractionCtrl), decimalDigitsRounding=4, singleTableOutputHeader=paste (\"Model summary controlling for interaction variable\", c('{{selected.blockVar | safe}}')))\n    }\n}\n)\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "response": {
+      "control": "dstVariable",
+      "label": {
+        "t": "response"
+      },
+      "no": "tvarbox1",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "Fixed": {
+      "control": "dstVariable",
+      "label": {
+        "t": "Fixed"
+      },
+      "no": "tvarbox2",
+      "required": true,
+      "filter": "String|Numeric|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "Block": {
+      "control": "dstVariable",
+      "label": {
+        "t": "Block"
+      },
+      "no": "blockVar",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseSeperator",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "Summary": {
+      "control": "checkbox",
+      "label": {
+        "t": "Summary"
+      },
+      "newline": true,
+      "no": "chk5",
+      "extraction": "boolean"
+    },
+    "Scatter_plot": {
+      "control": "checkbox",
+      "label": {
+        "t": "Scatter_plot"
+      },
+      "newline": true,
+      "no": "chk3",
+      "extraction": "boolean"
+    },
+    "Residual": {
+      "control": "checkbox",
+      "label": {
+        "t": "Residual"
+      },
+      "no": "chk2",
+      "newline": true,
+      "extraction": "boolean"
+    },
+    "Histogram": {
+      "control": "checkbox",
+      "label": {
+        "t": "Histogram"
+      },
+      "no": "chk4",
+      "newline": true,
+      "extraction": "boolean"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "response"
+      },
+      {
+        "ref": "Fixed"
+      },
+      {
+        "ref": "Block"
+      },
+      {
+        "ref": "Summary"
+      },
+      {
+        "ref": "Scatter_plot"
+      },
+      {
+        "ref": "Residual"
+      },
+      {
+        "ref": "Histogram"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-ancova",
+    "modal": "ANCOVA"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

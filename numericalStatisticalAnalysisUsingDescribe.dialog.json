@@ -1,0 +1,75 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "numericalStatisticalAnalysisUsingDescribe",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nrequire(psych)\n{{if (options.selected.tvarbox2 != \"\")}}\nBSkyFormat (psych::describeBy({{dataset.name}}[,c({{selected.tvarbox1 | safe}})],\n\t group= list({{selected.tvarbox2 | safe}}), mat=TRUE), singleTableOutputHeader = \"Numerical Summaries\")\n{{#else}}\nBSkyFormat (as.data.frame(psych::describe({{dataset.name}}[,c({{selected.tvarbox1 | safe}})])), singleTableOutputHeader = \"Numerical Summaries\")\n{{/if}}\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "tvarbox1": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "tvarbox1"
+      },
+      "no": "tvarbox1",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "tvarbox2": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "tvarbox2"
+      },
+      "no": "tvarbox2",
+      "filter": "String|Numeric|Date|Logical|Ordinal|Nominal",
+      "extraction": "Prefix|UseComma",
+      "r": [
+        "{{ var | safe}}"
+      ]
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "tvarbox1"
+      },
+      {
+        "ref": "tvarbox2"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-sigma-describe",
+    "modal": "numericalStatisticalAnalysisUsingDescribe"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

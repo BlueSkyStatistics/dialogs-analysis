@@ -1,0 +1,74 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "chiSquaredTest",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nlocal(\n{\nvars =c({{selected.target | safe}})\nfor(variable in vars)\n{\n    {{if (options.selected.proportions != \"\")}}\n    propToTest =c({{selected.proportions | safe}})\n    if (sum(propToTest) !=1)\n    {\n        print(\"Sum of all the proportions must =1\")\n        stop()\n    }\n    if (length(propToTest) !=with({{dataset.name}},length(levels(eval(parse(text =paste(variable)))))))\n    {\n        print(paste(\"You must enter a proportion for each level of factor variable \",variable))\n        stop()\n    }\n    {{/if}}\n    eval( parse (text =paste( variable, \"=\", \"with ({{dataset.name}},table(\", variable, \" ) )\")))\n    {{if (options.selected.proportions != \"\")}}\n    eval ( parse(text = paste ( \"x = chisq.test(\" , variable, \", p=propToTest)\")))\n    {{#else}}\n    eval ( parse(text = paste ( \"x = chisq.test(\" , variable, \")\")))\n    {{/if}}\n    y= x[1:5]\n    class(y) = class(x)\n    z = cbind(Observed = x$observed, Expected = x$expected, Residuals=x$residuals)\n    row.names(z) = names(x$observed)\n    BSkyFormat(z,singleTableOutputHeader =paste(\"Frequencies for variable\", variable) )\n    BSkyFormat(y)\n}\n}\n)\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "target": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "target"
+      },
+      "no": "target",
+      "filter": "Numeric|Ordinal|Nominal",
+      "extraction": "NoPrefix|UseComma|Enclosed",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "proportions": {
+      "control": "input",
+      "no": "proportions",
+      "label": {
+        "t": "proportions"
+      },
+      "placeholder": "",
+      "allow_spaces": true,
+      "extraction": "TextAsIs",
+      "value": ""
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "target"
+      },
+      {
+        "ref": "proportions"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-chi_squared",
+    "modal": "chiSquaredTest"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

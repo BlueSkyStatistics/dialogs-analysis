@@ -1,0 +1,129 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "DatasetDatasetVariables",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\n\t\n\trequire(psych)\n\trequire(dplyr)\n\trequire(nortest)\n\trequire(ggplot2)\n\trequire(ggthemes)\n\trequire(qqplotr)\n\n\tvar_list = NULL\n\thistPlot = NULL\n\tqqPlot = NULL\n\t\n\t\n\tcv <<- function(x, na.rm = TRUE)  {\n\t\t\tsd(x, na.rm = na.rm)/mean(x, na.rm = na.rm)\n\t}\n\t\n\tmodes <<- function(x, na.rm = TRUE, max_display = 25) {\n\t  if(length(x) != length(unique(x))){\n\t\tx = x[!is.na(x)]\n\t\tux <- unique(x)\n\t\tif(length(ux) > max_display){ \n\t\t\tux = ux[1:max_display]\n\t\t\ttab <- tabulate(match(x, ux))\n\t\t\tinvisible(return(paste(paste(ux[tab == max(tab)], collapse=\",\"),\",...\", sep=\"\")))\n\t\t} else {\n\t\t\ttab <- tabulate(match(x, ux))\n\t\t\tinvisible(return(paste(ux[tab == max(tab)], collapse=\",\")))\n\t\t}\n\t  } else {\n\t\tinvisible(return(' '))\n\t  }\n\t}\n\t\n\tsdMeanCI <<- function(x, na.rm = TRUE) {\n\t\t# Calculate the mean of the sample data\n\t\tmean_value = mean(x, na.rm = na.rm)\n\t\t \n\t\t# Compute the size\n\t\t#n <- length(x)\n\t\tn = length(x[!is.na(x)])\n\t\t \n\t\t# Compute the standard deviation\n\t\tstandard_deviation = sd(x, na.rm = na.rm)\n\t\t \n\t\t# Compute the standard error\n\t\tstandard_error = standard_deviation / sqrt(n)\n\t\talpha = 0.05\n\t\tdegrees_of_freedom = n - 1\n\t\tt_score = qt(p=alpha/2, df=degrees_of_freedom,lower.tail=F)\n\t\tmargin_error = t_score * standard_error\n\t\t \n\t\t# Calculate the lower bound and upper bound\n\t\tlower_bound = mean_value - margin_error\n\t\tupper_bound = mean_value + margin_error\n\t\t\n\t\tCI_values = c(mean = mean_value, '95% lower bound' = lower_bound, '95% upper bound' = upper_bound)\n\t\t\n\t\t#Calculate the CI for SD\n\t\tlower_bound.sd = sqrt(n-1)*standard_deviation/sqrt(qchisq(1-alpha/2, df = n-1))\n\t\tupper_bound.sd = sqrt(n-1)*standard_deviation/sqrt(qchisq(alpha/2, df = n-1))\n\t\t\n\t\tCI_values = rbind(CI_values, c(sd = standard_deviation, '95% lower bound' = lower_bound.sd, '95% upper bound' = upper_bound.sd))\n\t\t\n\t\tdimnames(CI_values)[[2]] = c(\"\", '95% lower bound', '95% upper bound')\n\t\trownames(CI_values) = c(\"mean\", \"sd\")\n\t\t\n\t\tinvisible(return(CI_values))\n\t}\n\t\n\tvar_list = list({{selected.variableListSelcted | safe}})\n\t\n\tfor(i in 1:length(var_list)){\n\t\tcol = list(var_list[[i]])\n\t\tnames(col) = names(var_list)[i]\n\t\tBSkyFormat(paste(\"Exploration of the variable:\", names(col), \"from dataset {{dataset.name}}\"))\n\t\t\n\t\tBSkySummaryStats(datasetName = '{{dataset.name}}',\n\t\t\t\t\t\t\tdatasetColumnObjects = col ,\n\t\t\t\t\t\t\tstats = c(\n\t\t\t\t\t\t\tmin=TRUE, \n\t\t\t\t\t\t\tmax=TRUE, \n\t\t\t\t\t\t\tmean=TRUE, \n\t\t\t\t\t\t\tmedian=TRUE, \n\t\t\t\t\t\t\tsum=FALSE, \n\t\t\t\t\t\t\tsd=TRUE, \n\t\t\t\t\t\t\tstderror=TRUE, \n\t\t\t\t\t\t\tskew=TRUE,\n\t\t\t\t\t\t\tmad=TRUE,\n\t\t\t\t\t\t\tkurtos=TRUE,\n\t\t\t\t\t\t\tiqr=TRUE, \n\t\t\t\t\t\t\tquantiles=TRUE), \n\t\t\t\t\t\t\tquantilesProbs = c(0, 0.25, 0.5, 0.75, 1), \n\t\t\t\t\t\t\tmaxsum = 60, \n\t\t\t\t\t\t\tadditionalStats = c('cv','var','modes','range_spread'),\n\t\t\t\t\t\t\tlong_table = {{selected.statTableOrientionChk | safe}}) %>% \n\t\t\t\t\t\t\t\t\t\tBSkyFormat(outputTableIndex = c(2,3), outputTableRenames = paste(\"Numerical Statistical Analysis for variable:\", names(col)))\n\t\n\t\t\n\t\tif(is.numeric(var_list[[i]])){\n\t\t\tsdMeanCI(col[[1]]) %>%\n\t\t\tBSkyFormat(outputTableRenames = paste(\"Confidence Interval of mean and sd for variable:\", names(col)))\n\t\t\n\t\t\t# Shapiro Test\n\t\t\tt(as.data.frame(BSky_Shapiro_Wilk_normality_test(vars = c(names(col)), dataset = '{{dataset.name}}'))) %>%\n\t\t\t\t\tBSkyFormat(outputTableRenames = paste(\"Shapiro Wilk Test results for variable:\", names(col)))\n\t\t\t\n\t\t\t# Kolmogorov-Smirnov Test\n\t\t\t#suppressWarnings(stats::ks.test(x=var_list[[i]], y=\"pnorm\") %>% BSkyFormat(outputTableIndex = c(1), outputTableRenames = paste(\"Kolmogorov-Smirnov Test resusts for variable:\", names(col))))\n\t\t\tbsky_ks = suppressWarnings(stats::ks.test(x=var_list[[i]], y=\"pnorm\"))\n\t\t\tbsky_ks_df = data.frame(bsky_ks$statistic, bsky_ks$p.value)\n\t\t\tnames(bsky_ks_df) = c(\"D\", \"p-value\")\n\t\t\trownames(bsky_ks_df) = names(col)              \n\t\t\tbsky_ks_df%>% BSkyFormat(outputTableIndex = c(1), outputTableRenames = paste(\"Kolmogorov-Smirnov Test resusts for variable:\", names(col)))\n\t\t\t\n\t\t\t#Anderson-Darling Test\n\t\t\t#nortest::ad.test(x=var_list[[i]]) %>%\n\t\t\t#\t\tBSkyFormat(outputTableIndex = c(tableone=1), outputTableRenames = paste(\"Anderson-Darling Test results for variable:\", names(col)))\n\t\t\tbsky_ad = suppressWarnings(nortest::ad.test(x=var_list[[i]]))\n\t\t\tbsky_ad_df = data.frame(bsky_ad$statistic, bsky_ad$p.value)\n\t\t\tnames(bsky_ad_df) = c(\"A\", \"p-value\")\n\t\t\trownames(bsky_ad_df) = names(col)              \n\t\t\tbsky_ad_df%>% BSkyFormat(outputTableIndex = c(tableone=1), outputTableRenames = paste(\"Anderson-Darling Test results for variable:\", names(col)))\n\t\t\t\n\t\t\tbsky_col_no_na = na.omit(col[[1]])\n\t\t\tbsky_col_no_na_df = data.frame(bsky_col_no_na = col[[1]], row_id = 1:nrow({{dataset.name}}))\n\t\t\tbsky_col_no_na_df = na.omit(bsky_col_no_na_df)\n\t\t\t\n\t\t\t####################\n\t\t\t# Histogram with normal curve and bin counts\n\t\t\t####################\n\t\t\t\tbsky_hist_plot = NULL \n\t\t\t\t\n\t\t\t\t{{if(options.selected.showCountsChk != \"TRUE\" && options.selected.histCurveDispChk !=\"TRUE\")}}\n\t\t\t\tbsky_hist_plot = ggplot(data= bsky_col_no_na_df, aes(x = bsky_col_no_na)) +\n\t\t\t\t\tgeom_histogram(alpha=0.4, fill = \"#ada9a9\",color = \"black\", {{if (options.selected.histBins != \"\")}}  bins ={{selected.histBins | safe}}{{/if}} {{if( options.selected.histCurveDispChk ==\"TRUE\")}}, aes(y =after_stat(density)){{/if}})\n\t\t\t\t{{#else}}\n\t\t\t\t\t{{if(options.selected.histCurveDispChk ==\"TRUE\")}}\n\t\t\t\t\t\t#Compute scale factor between density and count\n\t\t\t\t\t\tbsky_hist_data <- ggplot_build(\n\t\t\t\t\t\t  ggplot(data = bsky_col_no_na_df, aes(x = bsky_col_no_na)) + \n\t\t\t\t\t\t\tgeom_histogram(\n\t\t\t\t\t\t\t\talpha=0.4,  \n\t\t\t\t\t\t\t\tfill = \"#ada9a9\",\n\t\t\t\t\t\t\t\tcolor = \"black\"\n\t\t\t\t\t\t\t\t{{if (options.selected.histBins != \"\")}} , bins ={{selected.histBins | safe}} {{/if}}\n\t\t\t\t\t\t\t\t{{if(options.selected.histCurveDispChk ==\"TRUE\")}} , aes(y = after_stat(density)) {{/if}}\n\t\t\t\t\t\t))$data[[1]]\n\n\t\t\t\t\t\t\tbsky_max_density <- max(bsky_hist_data$density, na.rm = TRUE)\n\t\t\t\t\t\t\tbsky_max_count <- max(bsky_hist_data$count, na.rm = TRUE)\n\t\t\t\t\t\tbsky_scale_factor <- bsky_max_count / bsky_max_density\n\t\t\t\t\t{{/if}}\n\n\t\t\t\t\tbsky_hist_plot = ggplot(data = bsky_col_no_na_df, aes(x = bsky_col_no_na)) +\n\t\t\t\t\t  # Histogram showing counts\n\t\t\t\t\t  geom_histogram(\n\t\t\t\t\t\t{{if(options.selected.histCurveDispChk ==\"TRUE\")}} aes(y = after_stat(density)), {{/if}}\n\t\t\t\t\t\t{{if (options.selected.histBins != \"\")}}  bins ={{selected.histBins | safe}}, {{/if}}\n\t\t\t\t\t\talpha=0.4,  \n\t\t\t\t\t\tfill = \"#ada9a9\", #\"#727272\"\n\t\t\t\t\t\tcolor = \"black\"\n\t\t\t\t\t  ){{if(options.selected.histCurveDispChk ==\"TRUE\")}}+\n\t\t\t\t\t\t  # Add normal curve\n\t\t\t\t\t\t  stat_function(\n\t\t\t\t\t\t\tfun = dnorm,\n\t\t\t\t\t\t\targs = list(mean = mean(bsky_col_no_na_df$bsky_col_no_na), sd = sd(bsky_col_no_na_df$bsky_col_no_na)),\n\t\t\t\t\t\t\tcolor = \"black\",\n\t\t\t\t\t\t\tlinewidth = 1\n\t\t\t\t\t\t  ) {{/if}}{{if(options.selected.showCountsChk ==\"TRUE\")}} +\n\t\t\t\t\t  # Count labels without breaking y scale\n\t\t\t\t\t  stat_bin(\n\t\t\t\t\t\t{{if(options.selected.histCurveDispChk ==\"TRUE\")}}\n\t\t\t\t\t\taes(y = after_stat(density) {{if(options.selected.showCountsChk ==\"TRUE\")}}, label = after_stat(count){{/if}}),\n\t\t\t\t\t\t{{#else}}\n\t\t\t\t\t\t\t{{if(options.selected.showCountsChk ==\"TRUE\")}} aes(label = after_stat(count)), {{/if}}\n\t\t\t\t\t\t{{/if}}\n\t\t\t\t\t\t{{if (options.selected.histBins != \"\")}}  bins ={{selected.histBins | safe}}, {{/if}}\n\t\t\t\t\t\tgeom = \"text\",\n\t\t\t\t\t\tvjust = -0.5,\n\t\t\t\t\t\tsize = 5\n\t\t\t\t\t  ){{/if}}{{if(options.selected.histCurveDispChk ==\"TRUE\")}}+ \n\t\t\t\t\t\t  # Secondary Y-axis for counts\n\t\t\t\t\t\t  scale_y_continuous(\n\t\t\t\t\t\t\tname = \"Density\",\n\t\t\t\t\t\t\tsec.axis = sec_axis(~ . * bsky_scale_factor, name = \"Counts\")\n\t\t\t\t\t\t  ) \n\t\t\t\t\t {{/if}}\n\t\t\t\t{{/if}}\n\t\t\t\t\n\t\t\t\t# To remove padding of margin on the x axis on both side of the histogram plot\n\t\t\t\t# bsky_hist_plot = bsky_hist_plot + scale_x_continuous(expand = c(0, 0)) \n\t\t\t\t\n\t\t\t\tbsky_hist_plot = bsky_hist_plot + labs(x=names(col), title= paste(\"Histogram for variable\", names(col))) +\n\t\t\t\t\t\t\t\txlab(names(col)) + \n\t\t\t\t\t\t\t\t{{selected.BSkyThemes | safe}} \n\n\t\t\t\n\t\t\tsuppressWarnings(plot(bsky_hist_plot))\n\t\t\t\n\t\t\t######################\n\t\t\t# Box Plot\n\t\t\t######################\n\t\t\tbsky_box_plot = NULL\n\t\t\t\n\t\t\tbsky_box_plot = ggplot(data= bsky_col_no_na_df, aes(x = \"\", y = bsky_col_no_na)) +\n\t\t\tgeom_boxplot(fill = \"#ada9a9\", alpha=0.4, width = 0.2, outlier.colour = \"red\") +\n\t\t\tstat_summary(\n\t\t\t\tfun.data = function(y) {\n\t\t\t\tdata.frame(\n\t\t\t\t\ty = c(median(y), quantile(y, probs = 0.25), quantile(y, probs = 0.75)),\n\t\t\t\t\tlabel = c(\n\t\t\t\t\t\tpaste(\"Median\n\",round(median(y), 2)),\n\t\t\t\t\t\tpaste(\"Q1\n\",round(quantile(y, probs = 0.25), 2)),\n\t\t\t\t\t\tpaste(\"Q3\n\",round(quantile(y, probs = 0.75), 2))\n\t\t\t\t\t)\n\t\t\t\t)\n\t\t\t\t},\n\t\t\tgeom = \"text\",\n\t\t\t#aes(label = ..label..), \n\t\t\taes(label = after_stat(label)),\n\t\t\tposition = position_dodge(width = 0.75),\n\t\t\t#hjust = -0.5,\n\t\t\tvjust = -1.5,\n\t\t\tcolor = \"black\",\n\t\t\tsize = 4\n\t\t\t) + \n\t\t\tlabs(title = paste(\"Box Plot for variable\", names(col)), x = \"\", y = \"Value\") +\n\t\t\t  {{selected.BSkyThemes | safe}} +\n\t\t\tcoord_flip()\n\t\t\t \n\t\t\tsuppressWarnings(plot(bsky_box_plot))\n\t\t\t\n\t\t\t\n\t\t\t######################\n\t\t\t# P-P Plot\n\t\t\tbsky_ppPlot = NULL\n\t\t\t\n\t\t\tbsky_ppPlot = ggplot(data=bsky_col_no_na_df, aes(sample = bsky_col_no_na)) +\n\t\t\tstat_pp_point(distribution = \"norm\", detrend = FALSE) +\n\t\t\tstat_pp_line(detrend = FALSE) +      \n\t\t\tstat_pp_band(distribution=\"norm\", detrend = FALSE) +     \n\t\t\tlabs(sample=names(col) , title= paste(\"P-P Plot for variable\", names(col))) +\n\t\t\txlab(\"Probability Points\") +\n\t\t\tylab(\"Cumulative Probability\") + \n\t\t\t{{selected.BSkyThemes | safe}} \n\n\t\t\t\n\t\t\tsuppressWarnings(plot(bsky_ppPlot))\n\n\t\t\t####################\n\t\t\t# Q-Q Plot\n\t\t\tbsky_qqPlot = NULL\n\t\t\t\n\t\t\tbsky_qqPlot = ggplot(data=bsky_col_no_na_df, aes(sample = bsky_col_no_na)) +\n\t\t\tstat_qq_point(distribution = \"norm\", detrend = FALSE) +\n\t\t\tstat_qq_line(detrend = FALSE) + \n\t\t\tstat_qq_band(distribution=\"norm\", detrend = FALSE) +\n\t\t\tlabs(x=names(col) , title= paste(\"Q-Q Plot for variable\",names(col))) +\n\t\t\txlab(\"Theoretical Quantiles\") +\n\t\t\tylab(\"Sample Quantiles\") + {{selected.BSkyThemes | safe}} \n\n\t\t\t\n\t\t\tsuppressWarnings(plot(bsky_qqPlot))\n\t\t\t\n\t\t\t#######################\n\t\t\t# Line chart\n\t\t\tbsky_lineChart = NULL\n\t\t\t\n\t\t\tbsky_lineChart = ggplot(data=bsky_col_no_na_df, aes(x=row_id, y=bsky_col_no_na )) +\n\t\t\tgeom_line(stat = \"identity\", position = \"identity\", alpha=0.5, linewidth = 1) +\n\t\t\tgeom_point(size = 1) +\n\t\t\tlabs(x=\"id\",y=names(col), title= paste(\"Line chart (Observations connected by order of values for variable\", names(col),\")\"))+\n\t\t\txlab(\"id\") + ylab(names(col)) + {{selected.BSkyThemes | safe}} \n\n\t\t\t\n\t\t\tsuppressWarnings(plot(bsky_lineChart))\n\t\t\t\n\t\t\tBSkyGraphicsFormat(bSkyFormatAppRequest = FALSE, noOfGraphics= 5, isRmarkdownOutputOn = TRUE)\n\t\t}\n\t}\n\t\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move",
+      "scroll": true
+    },
+    "variableListSelcted": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "variableListSelcted"
+      },
+      "no": "variableListSelcted",
+      "required": true,
+      "filter": "String|Numeric|Logical|Ordinal|Nominal|Scale",
+      "style": "mt-1 ms-3",
+      "extraction": "CustomFormat",
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "statTableOrientionChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "statTableOrientionChk"
+      },
+      "no": "statTableOrientionChk",
+      "bs_type": "valuebox",
+      "style": "mt-2 mb-2",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "newline": true
+    },
+    "showCountsChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "showCountsChk"
+      },
+      "no": "showCountsChk",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "state": "checked",
+      "newline": true
+    },
+    "histCurveDispChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "histCurveDispChk"
+      },
+      "no": "histCurveDispChk",
+      "bs_type": "valuebox",
+      "style": "mt-2 mb-1",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "state": "checked",
+      "newline": true
+    },
+    "histBins": {
+      "control": "input",
+      "no": "histBins",
+      "label": {
+        "t": "histBins"
+      },
+      "placeholder": "",
+      "required": false,
+      "type": "numeric",
+      "extraction": "TextAsIs",
+      "allow_spaces": true,
+      "value": "9",
+      "style": "mb-3",
+      "width": "w-25"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "variableListSelcted"
+      },
+      {
+        "ref": "showCountsChk"
+      },
+      {
+        "ref": "histCurveDispChk"
+      },
+      {
+        "ref": "histBins"
+      },
+      {
+        "ref": "statTableOrientionChk"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-list-2",
+    "modal": "DatasetDatasetVariables"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

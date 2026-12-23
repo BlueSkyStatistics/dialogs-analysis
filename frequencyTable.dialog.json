@@ -1,0 +1,131 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "frequencyTable",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nlibrary(kableExtra) \n#Run the the frequency command   \n{{dataset.name}} %>%\n    dplyr::select({{selected.subsetvars | safe}}) %>%\n      BSkyFrequency(order_by = c('{{selected.gpbox1 | safe}}'), decreasing = {{selected.selectSortOrderChk | safe}}) %>%\n        BSkyFormat()\n\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "subsetvars": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "subsetvars"
+      },
+      "no": "subsetvars",
+      "filter": "String|Numeric|Date|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "label1": {
+      "control": "labelVar",
+      "label": {
+        "t": "label1"
+      },
+      "h": 6,
+      "style": "mb-2"
+    },
+    "selectFreqSortRad": {
+      "control": "radioButton",
+      "label": {
+        "t": "selectFreqSortRad"
+      },
+      "no": "gpbox1",
+      "increment": "selectFreqSortRad",
+      "value": "freq",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "selectVarSortRad": {
+      "control": "radioButton",
+      "label": {
+        "t": "selectVarSortRad"
+      },
+      "no": "gpbox1",
+      "increment": "selectVarSortRad",
+      "value": "var",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "selectNoSortRad": {
+      "control": "radioButton",
+      "label": {
+        "t": "selectNoSortRad"
+      },
+      "no": "gpbox1",
+      "increment": "selectNoSortRad",
+      "value": "none",
+      "style": "mb-3",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "selectSortOrderChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "selectSortOrderChk"
+      },
+      "no": "selectSortOrderChk",
+      "style": "mb-3",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "state": "checked",
+      "newline": true
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "subsetvars"
+      },
+      {
+        "ref": "label1"
+      },
+      {
+        "ref": "selectFreqSortRad"
+      },
+      {
+        "ref": "selectVarSortRad"
+      },
+      {
+        "ref": "selectNoSortRad"
+      },
+      {
+        "ref": "selectSortOrderChk"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-f",
+    "modal": "frequencyTable"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

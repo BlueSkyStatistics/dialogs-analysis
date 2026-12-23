@@ -1,0 +1,112 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "distributionDescriptives",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\n\nrequire(fitdistrplus)\n\ndescdist_ret_vals = NULL \n\n{{if(options.selected.boot === \"\")}} \n\t\ndescdist_ret_vals = fitdistrplus::descdist(data = as.numeric({{dataset.name}}${{selected.variableSelcted | safe}}),\n\t\t\t\t\t\tboot = NULL,\n\t\t\t\t\t\tdiscrete = {{selected.discreteChk | safe}},  \n\t\t\t\t\t\tmethod = '{{selected.method | safe}}', \n\t\t\t\t\t\tgraph = TRUE, obs.col=\"blue\", obs.pch = 15)\t\t\n\t\t\t\n{{#else}}\t\n\ndescdist_ret_vals = fitdistrplus::descdist(data = as.numeric({{dataset.name}}${{selected.variableSelcted | safe}}),\n\t\t\t\t\t\tboot = {{selected.boot | safe}},\n\t\t\t\t\t\tdiscrete = {{selected.discreteChk | safe}},  \n\t\t\t\t\t\tmethod = '{{selected.method | safe}}', \n\t\t\t\t\t\tgraph = TRUE, obs.col=\"blue\", obs.pch = 15, boot.col=\"orange\")\n\t\t\t\t\t\n{{/if}}\n\nif(!is.null(descdist_ret_vals))\n\tBSkyFormat(descdist_ret_vals, \n\t\t  outputTableRenames = paste(\"Descriptives: distribution {{selected.variableSelcted | safe}}\"),\n\t\t  outputTableIndex = c(tableone=1), \n\t\t  outputColumnIndex = c(tableone=c(1,2)),\n\t\t  outputColumnRenames = c(tableone = c(\"Stats\",\"Value\")))\n\n\t\t\t\t\t\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move",
+      "scroll": true
+    },
+    "variableSelcted": {
+      "control": "dstVariable",
+      "label": {
+        "t": "variableSelcted"
+      },
+      "no": "variableSelcted",
+      "required": true,
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix",
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "boot": {
+      "control": "input",
+      "no": "boot",
+      "label": {
+        "t": "boot"
+      },
+      "placeholder": "",
+      "required": false,
+      "type": "numeric",
+      "extraction": "TextAsIs",
+      "allow_spaces": true,
+      "value": "",
+      "style": "mb-3",
+      "width": "w-25"
+    },
+    "discreteChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "discreteChk"
+      },
+      "no": "discreteChk",
+      "style": "mb-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "newline": true
+    },
+    "method": {
+      "control": "selectVar",
+      "no": "method",
+      "label": {
+        "t": "method"
+      },
+      "multiple": false,
+      "extraction": "NoPrefix|UseComma",
+      "options": [
+        "unbiased",
+        "sample"
+      ],
+      "default": "unbiased"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "variableSelcted"
+      },
+      {
+        "ref": "boot"
+      },
+      {
+        "ref": "discreteChk"
+      },
+      {
+        "ref": "method"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-gaussian-function",
+    "modal": "distributionDescriptives"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

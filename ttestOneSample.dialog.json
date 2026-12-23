@@ -1,0 +1,390 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "ttestOneSample",
+  "label": {
+    "t": "title"
+  },
+  "splitProcessing": false,
+  "modalType": "two",
+  "templates": {
+    "main": "\n#Run the t-test\nrequire(effectsize)\nrequire(ggplot2)\n\nbsky_replace_sig_with_pval <- function(x) {\n  if (is.list(x)) {\n    lapply(x, bsky_replace_sig_with_pval)\n  } else if (is.character(x)) {\n    gsub(\"Sig\\\\.\", \"p-value\", x)\n  } else {\n    x\n  }\n}\n\n# following line is commented out as the new table-footer strings \n# have been added to the init.r and BSkyFormat.r\n# uadatasets.sk$BSkySigfColPatterns = c(uadatasets.sk$BSkySigfColPatterns, \"p-value(2-tail)\", \"p-value(1-tail, <)\",  \"p-value(1-tail, >)\")\n\n{{if (options.selected.showEffectSizes == \"TRUE\")}}\n\tbsky_t_test_result = {{dataset.name}} %>% as.data.frame() %>%\n\t\tdplyr::select({{selected.tvarbox1 | safe}}) %>%\n\t\t\tBSkyOneSmTTest( \n\t\t\tmu = {{selected.testval | safe}}, \n\t\t\tconf.level = {{selected.conflevel | safe}}, \n\t\t\talternative ='{{selected.gpbox2 | safe}}',\n\t\t\tcohens_d = {{if (options.selected.cohensd ==\"0\")}}TRUE{{#else}}FALSE{{/if}},\n\t\t\tcohensd_correction = {{if (options.selected.cohensd ==\"1\")}}TRUE{{#else}}FALSE{{/if}},\n\t\t\thedges_g = {{if (options.selected.hedgesg ==\"0\")}}TRUE{{#else}}FALSE{{/if}},\n\t\t\thedgesg_correction = {{if (options.selected.hedgesg ==\"1\")}}TRUE{{#else}}FALSE{{/if}},\n\t\t\tmissing={{selected.Missvals | safe}},\n\t\t\tdatasetNameOrDatasetGlobalIndex ='{{dataset.name}}') \n\t\t\t\n\t\t\tbsky_t_test_result %>% \n\t\t\t\tbsky_replace_sig_with_pval() %>%\n\t\t\t\t\tBSkyFormat()\n{{#else}}\n\tbsky_t_test_result = {{dataset.name}} %>% as.data.frame() %>%\n\t\tdplyr::select({{selected.tvarbox1 | safe}}) %>%\n\t\t\tBSkyOneSmTTest( \n\t\t\tmu = {{selected.testval | safe}}, \n\t\t\tconf.level = {{selected.conflevel | safe}}, \n\t\t\talternative ='{{selected.gpbox2 | safe}}',\n\t\t\tmissing={{selected.Missvals | safe}},\n\t\t\tdatasetNameOrDatasetGlobalIndex ='{{dataset.name}}') \n\t\t\t\n\t\t\tbsky_t_test_result %>% \n\t\t\t\tbsky_replace_sig_with_pval() %>%\n\t\t\t\t\tBSkyFormat()\n{{/if}}\n\n{{if (options.selected.showHistogramChk == \"TRUE\")}}\nbsky_plot = NULL\nbsky_selected_names = colnames(dplyr::select(as.data.frame({{dataset.name}}), {{selected.tvarbox1 | safe}}))\n\nfor(i in 1:length(bsky_selected_names)){\n\tbsky_ci_low   <-  as.numeric(bsky_t_test_result[[2]][2+i, 5])\n\tbsky_ci_high  <- as.numeric(bsky_t_test_result[[2]][2+i, 6])\n\t\n\t# After extracting ci_low and ci_high (which are mean differences):\n\tbsky_mu <- {{selected.testval | safe}} \n\n\tbsky_ci_low_plot  <- bsky_mu + bsky_ci_low\n\tbsky_ci_high_plot <- bsky_mu + bsky_ci_high\n\n\t# --- Fixed 9 bins to match standard histogram UI ---\n\tbsky_col_data  <- {{dataset.name}}[[bsky_selected_names[i]]]\n\t\n\tbsky_data_min  <- min(bsky_col_data, na.rm = TRUE)\n\tbsky_data_max  <- max(bsky_col_data, na.rm = TRUE)\n\n\t# --- Dynamic ci_y and tick_half based on actual counts ---\n\tbsky_n_bins    <- 9\n\tbsky_bin_width <- (bsky_data_max - bsky_data_min) / bsky_n_bins\n\tbsky_bks       <- seq(bsky_data_min, bsky_data_max + bsky_bin_width, by = bsky_bin_width)\n\tmax_count      <- max(hist(bsky_col_data, breaks = bsky_bks, plot = FALSE)$counts)\n\t\n\tci_y              <- -max_count * 0.10   # CI bracket line: 10% below zero\n\ttick_half         <-  max_count * 0.03   # endpoint tick half-height\n\tbsky_row_offset   <-  max_count * 0.06   # gap for CI endpoint labels and x-bar label\n\tbsky_ho_offset    <-  max_count * 0.10   # extra drop for Ho label to clear CI value labels\n\n\t# --- Sample mean (x-bar) ---\n\tbsky_xbar <- mean(bsky_col_data, na.rm = TRUE)\n\n\t# --- CI endpoint label strings (rounded to 4 decimal places) ---\n\tbsky_label_low  <- round(bsky_ci_low_plot,  4)\n\tbsky_label_high <- round(bsky_ci_high_plot, 4)\n\n\tbsky_plot = ggplot({{dataset.name}}, aes(x =.data[[bsky_selected_names[i]]])) +\n\t\t\t\t\t\t  # --- Histogram ---\n\t\t\t\t\t\t  geom_histogram(\n\t\t\t\t\t\t\tbins      = 9,\n\t\t\t\t\t\t\tfill      = \"steelblue\",\n\t\t\t\t\t\t\tcolor     = \"white\",\n\t\t\t\t\t\t\tclosed    = \"left\"\n\t\t\t\t\t\t  ) +\n\t\t\t\t\t\t# --- CI horizontal line ---\n\t\t\t\t\t\tannotate(\"segment\",\n\t\t\t\t\t\tx = bsky_ci_low_plot, xend = bsky_ci_high_plot,\n\t\t\t\t\t\ty = ci_y,   yend = ci_y,\n\t\t\t\t\t\tlinewidth = 0.8\n\t\t\t\t\t\t) +\n\t\t\t\t\t  # --- CI endpoint ticks ---\n\t\t\t\t\t  annotate(\"segment\",\n\t\t\t\t\t\tx = bsky_ci_low_plot,  xend = bsky_ci_low_plot,\n\t\t\t\t\t\ty = ci_y - tick_half, yend = ci_y + tick_half,\n\t\t\t\t\t\tlinewidth = 0.8\n\t\t\t\t\t  ) +\n\t\t\t\t\tannotate(\"segment\",\n\t\t\t\t\tx = bsky_ci_high_plot, xend = bsky_ci_high_plot,\n\t\t\t\t\ty = ci_y - tick_half, yend = ci_y + tick_half,\n\t\t\t\t\tlinewidth = 0.8\n\t\t\t\t\t) +\n\t\t\t\t  # --- CI endpoint numeric labels ---\n\t\t\t\t  annotate(\"text\",\n\t\t\t\t\tx = bsky_ci_low_plot, y = ci_y - bsky_row_offset,\n\t\t\t\t\tlabel = bsky_label_low, color = \"black\", size = 3, hjust = 1\n\t\t\t\t  ) +\n\t\t\t\t  annotate(\"text\",\n\t\t\t\t\tx = bsky_ci_high_plot, y = ci_y - bsky_row_offset,\n\t\t\t\t\tlabel = bsky_label_high, color = \"black\", size = 3, hjust = 0\n\t\t\t\t  ) +\n\t\t\t\t  # --- H0 marker (X) and label ---\n\t\t\t\t  annotate(\"point\",\n\t\t\t\t\tx = {{selected.testval | safe}}, y = ci_y,\n\t\t\t\t\tshape = 4, color = \"red\", size = 3, stroke = 1.2\n\t\t\t\t  ) +\n\t\t\t\t  annotate(\"text\",\n\t\t\t\t\tx = {{selected.testval | safe}}, y = ci_y - bsky_ho_offset,\n\t\t\t\t\tlabel = \"Ho({{selected.testval | safe}})\", color = \"red\", size = 3.5\n\t\t\t\t  ) +\n\t\t\t\t  # --- Sample mean (x-bar) marker ---\n\t\t\t\t  annotate(\"point\",\n\t\t\t\t\tx = bsky_xbar, y = ci_y,\n\t\t\t\t\tshape = 16, color = \"blue\", size = 3\n\t\t\t\t  ) +\n\t\t\t\t  annotate(\"text\",\n\t\t\t\t\tx = bsky_xbar, y = ci_y + bsky_row_offset,\n\t\t\t\t\tlabel = paste0(\"x̅=\", round(bsky_xbar, 4)), color = \"blue\", size = 3, hjust = 0.5\n\t\t\t\t  ) +\n\t\t\t\t  # --- Labels & theme ---\n\t\t\t\t  labs(\n\t\t\t\t\ttitle    = {{if (options.selected.specify_a_title == \"\")}} paste(\"Histogram for variable\",  bsky_selected_names[i]) {{#else}} \"{{selected.specify_a_title | safe}}\" {{/if}},\n\t\t\t\t\tsubtitle = {{if (options.selected.specify_a_subtitle == \"\")}} paste0(\"with Ho(mu = {{selected.testval | safe}}) and \", 100*c({{selected.conflevel | safe}}), \"% t-confidence interval for the mean\") {{#else}} \"{{selected.specify_a_subtitle | safe}}\" {{/if}},\n\t\t\t\t\tx        =  {{if (options.selected.x_title == \"\")}} bsky_selected_names[i] {{#else}} \"{{selected.x_title | safe}}\" {{/if}},\n\t\t\t\t\ty        =  {{if (options.selected.y_title == \"\")}} \"Counts\" {{#else}} \"{{selected.y_title | safe}}\" {{/if}}\n\t\t\t\t  ) +\n\t\t\t\t  # --- Y-axis padding so CI bracket and labels fit below zero ---\n\t\t\t\t  scale_y_continuous(expand = expansion(add = c(max_count * 0.05, max_count * 0.02))) +\n\t\t\t\t  coord_cartesian(clip = \"off\") +\n\t\t\t\t {{selected.BSkyThemes | safe}} +\n\t\t\t\t  theme(\n\t\t\t\t\tplot.title    = element_text(hjust = 0.5, face = \"bold\"),\n\t\t\t\t\tplot.subtitle = element_text(hjust = 0.5)\n\t\t\t\t  )\n\t\t\n\t\tif(!is.null(bsky_plot)) print(bsky_plot)\n}\n{{/if}}\n\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move",
+      "scroll": true
+    },
+    "tvarbox1": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "tvarbox1"
+      },
+      "no": "tvarbox1",
+      "required": true,
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma"
+    },
+    "label1": {
+      "control": "labelVar",
+      "label": {
+        "t": "label1"
+      },
+      "style": "mt-2",
+      "h": 6
+    },
+    "twosided": {
+      "control": "radioButton",
+      "label": {
+        "t": "test1"
+      },
+      "no": "gpbox2",
+      "increment": "twosided",
+      "value": "two.sided",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "greater": {
+      "control": "radioButton",
+      "label": {
+        "t": "test2"
+      },
+      "no": "gpbox2",
+      "increment": "greater",
+      "value": "greater",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "less": {
+      "control": "radioButton",
+      "label": {
+        "t": "test3"
+      },
+      "no": "gpbox2",
+      "increment": "less",
+      "value": "less",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "testval": {
+      "control": "inputSpinner",
+      "no": "testval",
+      "label": {
+        "t": "testval"
+      },
+      "min": -9999999,
+      "max": 9999999,
+      "step": 1,
+      "value": 0,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "conf_level": {
+      "control": "inputSpinner",
+      "no": "conflevel",
+      "label": {
+        "t": "conflevel"
+      },
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "value": 0.95,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "showHistogramChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "showHistogramChk"
+      },
+      "no": "showHistogramChk",
+      "bs_type": "valuebox",
+      "style": "mb-3",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "newline": true
+    },
+    "specify_a_title": {
+      "control": "input",
+      "no": "specify_a_title",
+      "label": {
+        "t": "specify_a_title"
+      },
+      "allow_spaces": true,
+      "placeholder": "Histogram title",
+      "extraction": "NoPrefix|UseComma"
+    },
+    "specify_a_subtitle": {
+      "control": "input",
+      "no": "specify_a_subtitle",
+      "label": {
+        "t": "specify_a_subtitle"
+      },
+      "allow_spaces": true,
+      "placeholder": "Histogram subtitle",
+      "extraction": "NoPrefix|UseComma"
+    },
+    "x_title": {
+      "control": "input",
+      "no": "x_title",
+      "label": {
+        "t": "x_title"
+      },
+      "allow_spaces": true,
+      "placeholder": "Histogram X axis",
+      "extraction": "NoPrefix|UseComma"
+    },
+    "y_title": {
+      "control": "input",
+      "no": "y_title",
+      "label": {
+        "t": "y_title"
+      },
+      "allow_spaces": true,
+      "placeholder": "Histogram Y axis",
+      "extraction": "NoPrefix|UseComma"
+    },
+    "label2": {
+      "control": "labelVar",
+      "label": {
+        "t": "label2"
+      },
+      "h": 6
+    },
+    "Analysis": {
+      "control": "radioButton",
+      "label": {
+        "t": "Analysis"
+      },
+      "no": "Missvals",
+      "increment": "Analysis",
+      "value": "0",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "Listwise": {
+      "control": "radioButton",
+      "label": {
+        "t": "Listwise"
+      },
+      "no": "Missvals",
+      "increment": "Listwise",
+      "value": "1",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "showEffectSizes": {
+      "control": "checkbox",
+      "label": {
+        "t": "showEffectSizes"
+      },
+      "no": "showEffectSizes",
+      "newline": true,
+      "extraction": "Boolean"
+    },
+    "label3": {
+      "control": "labelVar",
+      "label": {
+        "t": "label3"
+      },
+      "style": "mb-1, mt-1",
+      "h": 6
+    },
+    "cohensdNoCorrection": {
+      "control": "radioButton",
+      "label": {
+        "t": "cohensdNoCorrection"
+      },
+      "no": "cohensd",
+      "increment": "cohensdNoCorrection",
+      "value": "0",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "cohensdCorrect": {
+      "control": "radioButton",
+      "label": {
+        "t": "cohensdCorrect"
+      },
+      "no": "cohensd",
+      "increment": "cohensdCorrect",
+      "value": "1",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "hedgesgNoCorrection": {
+      "control": "radioButton",
+      "label": {
+        "t": "hedgesgNoCorrection"
+      },
+      "no": "hedgesg",
+      "increment": "hedgesgNoCorrection",
+      "value": "0",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "hedgesgCorrect": {
+      "control": "radioButton",
+      "label": {
+        "t": "hedgesgCorrect"
+      },
+      "no": "hedgesg",
+      "increment": "hedgesgCorrect",
+      "value": "1",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "label4": {
+      "control": "labelVar",
+      "label": {
+        "t": "label4"
+      },
+      "style": "mb-1, mt-1",
+      "h": 6
+    },
+    "glassd": {
+      "control": "checkbox",
+      "label": {
+        "t": "glassd"
+      },
+      "no": "glassd",
+      "newline": true,
+      "extraction": "Boolean"
+    },
+    "glassdCorrect": {
+      "control": "checkbox",
+      "label": {
+        "t": "glassdCorrect"
+      },
+      "no": "glassdCorrect",
+      "extraction": "Boolean"
+    },
+    "frequency_chart_options": {
+      "control": "optionsVar",
+      "no": "frequency_chart_options",
+      "content": [
+        {
+          "ref": "specify_a_title"
+        },
+        {
+          "ref": "specify_a_subtitle"
+        },
+        {
+          "ref": "x_title"
+        },
+        {
+          "ref": "y_title"
+        }
+      ]
+    },
+    "effects": {
+      "control": "optionsVar",
+      "no": "effects",
+      "name": {
+        "t": "effectsizes"
+      },
+      "content": [
+        {
+          "ref": "showEffectSizes"
+        },
+        {
+          "ref": "label3"
+        },
+        {
+          "ref": "cohensdNoCorrection"
+        },
+        {
+          "ref": "cohensdCorrect"
+        },
+        {
+          "ref": "label4"
+        },
+        {
+          "ref": "hedgesgNoCorrection"
+        },
+        {
+          "ref": "hedgesgCorrect"
+        }
+      ]
+    },
+    "MissingVals": {
+      "control": "optionsVar",
+      "no": "MissingVals",
+      "name": {
+        "t": "MissingVals"
+      },
+      "content": [
+        {
+          "ref": "label2"
+        },
+        {
+          "ref": "Analysis"
+        },
+        {
+          "ref": "Listwise"
+        }
+      ]
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "tvarbox1"
+      },
+      {
+        "ref": "label1"
+      },
+      {
+        "ref": "twosided"
+      },
+      {
+        "ref": "greater"
+      },
+      {
+        "ref": "less"
+      },
+      {
+        "ref": "testval"
+      },
+      {
+        "ref": "conf_level"
+      },
+      {
+        "ref": "showHistogramChk"
+      }
+    ],
+    "bottom": [
+      {
+        "ref": "effects"
+      },
+      {
+        "ref": "MissingVals"
+      },
+      {
+        "ref": "frequency_chart_options"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-t1",
+    "modal": "ttestOneSample"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

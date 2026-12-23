@@ -1,0 +1,315 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "hierarchicalCluster",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\n#Run the cluster analysis\nBSkyHierClust <-BSkyHierClus(varsToCluster=c({{selected.destination | safe}}), method=\"{{selected.rdgrp1 | safe}}\",noOfClusters={{selected.clusters | safe}}, distance=\"{{selected.rdgrp2 | safe}}\",plotDendogram={{selected.dendogram | safe}}, assignClusterToDataset={{selected.storeClusterInDataset | safe}}, label=\"{{selected.variablename | safe}}\", plotBiplot ={{selected.biplot | safe}},dataset='{{dataset.name}}')\n#Display results in tabular format in the output\nBSkyFormat(BSkyHierClust)\n#Refresh the dataset in the dataset grid\nBSkyLoadRefresh(\"{{dataset.name}}\",{{selected.storeClusterInDataset | safe}})\n#Plot dendogram\nif({{selected.dendogram | safe}}) {plotDendogram(method=\"{{selected.rdgrp1 | safe}}\",distance=\"{{selected.rdgrp2 | safe}}\",dataset='{{dataset.name}}')}\n#Plot bi plot\nif({{selected.biplot | safe}}) {BSkyHClustBiPlot ( noOfClusters={{selected.clusters | safe}}) }\n                "
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "destination": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "destination"
+      },
+      "no": "destination",
+      "filter": "Numeric|Scale",
+      "required": true,
+      "extraction": "NoPrefix|UseComma|Enclosed",
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "clusters": {
+      "control": "inputSpinner",
+      "no": "clusters",
+      "label": {
+        "t": "clusters"
+      },
+      "min": 1,
+      "max": 9999999,
+      "step": 1,
+      "value": 2,
+      "required": true,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "storeClusterInDataset": {
+      "control": "checkbox",
+      "label": {
+        "t": "storeClusterInDataset"
+      },
+      "required": true,
+      "dependant_objects": [
+        "variablename"
+      ],
+      "no": "storeClusterInDataset",
+      "extraction": "Boolean"
+    },
+    "variablename": {
+      "control": "input",
+      "no": "variablename",
+      "label": {
+        "t": "variablename"
+      },
+      "ml": 4,
+      "placeholder": "",
+      "type": "character",
+      "extraction": "TextAsIs",
+      "value": ""
+    },
+    "biplot": {
+      "control": "checkbox",
+      "label": {
+        "t": "biplot"
+      },
+      "no": "biplot",
+      "extraction": "Boolean"
+    },
+    "dendogram": {
+      "control": "checkbox",
+      "label": {
+        "t": "dendogram"
+      },
+      "no": "dendogram",
+      "newline": true,
+      "extraction": "Boolean"
+    },
+    "labelVar_7": {
+      "control": "labelVar",
+      "label": {
+        "t": "Methodlabel"
+      },
+      "h": 6
+    },
+    "rdgrp1": {
+      "control": "radioButton",
+      "label": {
+        "t": "MethodRadlabel1"
+      },
+      "no": "rdgrp1",
+      "increment": "wards",
+      "value": "ward.D",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "rdgrp1_9": {
+      "control": "radioButton",
+      "label": {
+        "t": "MethodRadlabel2"
+      },
+      "no": "rdgrp1",
+      "increment": "single",
+      "value": "single",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "rdgrp1_10": {
+      "control": "radioButton",
+      "label": {
+        "t": "MethodRadlabel3"
+      },
+      "no": "rdgrp1",
+      "increment": "complete",
+      "value": "complete",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "rdgrp1_11": {
+      "control": "radioButton",
+      "label": {
+        "t": "MethodRadlabel4"
+      },
+      "no": "rdgrp1",
+      "increment": "linkage",
+      "value": "average",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "rdgrp1_12": {
+      "control": "radioButton",
+      "label": {
+        "t": "MethodRadlabel5"
+      },
+      "no": "rdgrp1",
+      "increment": "mcquitty",
+      "value": "mcquitty",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "rdgrp1_13": {
+      "control": "radioButton",
+      "label": {
+        "t": "MethodRadlabel6"
+      },
+      "no": "rdgrp1",
+      "increment": "median",
+      "value": "median",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "rdgrp1_14": {
+      "control": "radioButton",
+      "label": {
+        "t": "MethodRadlabel7"
+      },
+      "no": "rdgrp1",
+      "increment": "centroid",
+      "value": "centroid",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "labelVar_15": {
+      "control": "labelVar",
+      "label": {
+        "t": "Metriclabel"
+      },
+      "h": 6,
+      "style": "mt-3"
+    },
+    "rdgrp2": {
+      "control": "radioButton",
+      "label": {
+        "t": "MetricRadlabel1"
+      },
+      "no": "rdgrp2",
+      "increment": "euclidean",
+      "value": "euclidean",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "rdgrp2_17": {
+      "control": "radioButton",
+      "label": {
+        "t": "MetricRadlabel2"
+      },
+      "no": "rdgrp2",
+      "increment": "squared-euclidean",
+      "value": "squared-euclidean",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "rdgrp2_18": {
+      "control": "radioButton",
+      "label": {
+        "t": "MetricRadlabel3"
+      },
+      "no": "rdgrp2",
+      "increment": "city-block",
+      "value": "city-block",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "rdgrp2_19": {
+      "control": "radioButton",
+      "label": {
+        "t": "MetricRadlabel4"
+      },
+      "no": "rdgrp2",
+      "increment": "untransformed",
+      "value": "untransformed",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "options": {
+      "control": "optionsVar",
+      "no": "barchart_options",
+      "content": [
+        {
+          "ref": "labelVar_7"
+        },
+        {
+          "ref": "rdgrp1"
+        },
+        {
+          "ref": "rdgrp1_9"
+        },
+        {
+          "ref": "rdgrp1_10"
+        },
+        {
+          "ref": "rdgrp1_11"
+        },
+        {
+          "ref": "rdgrp1_12"
+        },
+        {
+          "ref": "rdgrp1_13"
+        },
+        {
+          "ref": "rdgrp1_14"
+        },
+        {
+          "ref": "labelVar_15"
+        },
+        {
+          "ref": "rdgrp2"
+        },
+        {
+          "ref": "rdgrp2_17"
+        },
+        {
+          "ref": "rdgrp2_18"
+        },
+        {
+          "ref": "rdgrp2_19"
+        }
+      ]
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "destination"
+      },
+      {
+        "ref": "clusters"
+      },
+      {
+        "ref": "storeClusterInDataset"
+      },
+      {
+        "ref": "variablename"
+      },
+      {
+        "ref": "biplot"
+      },
+      {
+        "ref": "dendogram"
+      }
+    ],
+    "bottom": [
+      {
+        "ref": "options"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-hierarchical-structure",
+    "modal": "hierarchicalCluster"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

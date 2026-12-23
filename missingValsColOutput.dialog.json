@@ -1,0 +1,35 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "missingValsColOutput",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "one",
+  "templates": {
+    "main": "\nBSky_Dataset_Overview = data.frame(Dataset = c(\"{{dataset.name}}\"), Variables = length(names({{dataset.name}})), Observations = nrow({{dataset.name}}))\nBSky_Total_Missing_Count = as.data.frame(t(sapply({{dataset.name}}, function(x)(sum(is.na(x))))))\nBSky_Total_Count_Excluding_Missing = as.data.frame(t(sapply({{dataset.name}}, function(x)(sum(!is.na(x))))))\n\nBSkyVarNAList = sapply({{dataset.name}},function(x)(which(is.na(x))))\nBSkyMaxVarLen <- ifelse((BSkyMaxVarLen=max(sapply(BSkyVarNAList, length)))>1, BSkyMaxVarLen, 1)\nBSkyFiller <- c(\"\")\nBSky_Row_Num_With_NAs = as.data.frame(do.call(rbind,lapply(BSkyVarNAList, function(x) c(x, rep(BSkyFiller, BSkyMaxVarLen - length(x) ) ))))\nnames(BSky_Row_Num_With_NAs) = c(rep(c(\"Row numbers with NAs\"), BSkyMaxVarLen))\n\nBSkyFormat(BSky_Dataset_Overview, singleTableOutputHeader=c(\"Dataset Overview\"))\nBSkyFormat(BSky_Total_Missing_Count, singleTableOutputHeader=c(\"Missing Value (NAs) Count Per Variable\"))\nBSkyFormat(BSky_Total_Count_Excluding_Missing, singleTableOutputHeader=c(\"Non Missing Value Count Per Variable\"))\n\n\nBSkyFormat(replace(BSky_Row_Num_With_NAs,BSky_Row_Num_With_NAs == \"\", \" \"), singleTableOutputHeader=c(\"Row Numbers for Variables that have NAs\"))\n#remove(BSky_Dataset_Overview)\n#remove(BSky_Total_Missing_Count )\n#remove(BSky_Total_Count_Excluding_Missing)\n#remove(BSky_Row_Num_With_NAs)\nremove(BSkyVarNAList)\nremove(BSkyMaxVarLen)\nremove(BSkyFiller)\n"
+  },
+  "controls": {
+    "label1": {
+      "control": "labelVar",
+      "no": "label1",
+      "label": {
+        "t": "label1"
+      },
+      "h": 9
+    }
+  },
+  "layout": {
+    "items": [
+      {
+        "ref": "label1"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-na_column",
+    "modal": "missingValsColOutput"
+  }
+}

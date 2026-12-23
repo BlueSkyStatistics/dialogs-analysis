@@ -1,0 +1,114 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "NumericalStatisticalAnalysisDisHorizontal",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nrequire(dplyr)\nBSkyResults=NULL\nBSkyVars = c({{selected.tvarbox1 | safe}})\nfor (var in BSkyVars)\n{\ndf <-{{dataset.name}} %>%\n\tdplyr::group_by({{selected.tvarbox2 | safe}})  %>%\n\tdplyr::summarize( count =dplyr::n(),\n\t\tmin = base::min(eval(parse(text=var)), na.rm = TRUE),\n\t\tQuantile_1st_25 =stats::quantile(eval(parse(text=var)),\n\t\t probs = seq(0.25),na.rm=TRUE),\n\t\tmean=base::mean(eval(parse(text=var)),na.rm =TRUE),\n\t\tmedian=stats::median(eval(parse(text=var)),na.rm =TRUE),\n\t\tQuantile_3rd_75 =stats::quantile(eval(parse(text=var)),\n\t\tprobs = seq(0.75), na.rm = TRUE),\n\t\tvariance=stats::var(eval(parse(text=var)),na.rm =TRUE),\n\t\tstd_err=BlueSky::bskystderr(eval(parse(text=var))),\n\t\tskewness=moments::skewness(eval(parse(text=var)),na.rm =TRUE),\n\t\tkurtosis=moments::kurtosis(eval(parse(text=var)),na.rm =TRUE))\n#Adding the target variable to the results\ndf = cbind(TargetVariable=rep(var, nrow(df)),df)\n#Transposing the dataframe \ndf = t(df)\n#Combining the results for each target variable\nBSkyResults = cbind (BSkyResults, df)\n}\n{{if (options.selected.gpbox2 ==\"vertical\")}}BSkyResults =t(BSkyResults)\n{{/if}}\nBSkyFormat(BSkyResults, singleTableOutputHeader = \"Summaries\")\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "tvarbox1": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "tvarbox1"
+      },
+      "no": "tvarbox1",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "tvarbox2": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "tvarbox2"
+      },
+      "no": "tvarbox2",
+      "filter": "Numeric|Ordinal|Nominal",
+      "extraction": "NoPrefix|UseComma",
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "label1": {
+      "control": "labelVar",
+      "label": {
+        "t": "label1"
+      },
+      "style": "mt-4",
+      "h": 6
+    },
+    "horizontal": {
+      "control": "radioButton",
+      "label": {
+        "t": "horizontal"
+      },
+      "no": "gpbox2",
+      "increment": "horizontal",
+      "value": "horizontal",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "vertical": {
+      "control": "radioButton",
+      "label": {
+        "t": "vertical"
+      },
+      "no": "gpbox2",
+      "increment": "vertical",
+      "value": "vertical",
+      "state": "",
+      "extraction": "ValueAsIs"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "tvarbox1"
+      },
+      {
+        "ref": "tvarbox2"
+      },
+      {
+        "ref": "label1"
+      },
+      {
+        "ref": "horizontal"
+      },
+      {
+        "ref": "vertical"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-sigma-horizontal",
+    "modal": "NumericalStatisticalAnalysisDisHorizontal"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

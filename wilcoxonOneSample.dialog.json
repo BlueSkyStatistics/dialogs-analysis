@@ -1,0 +1,208 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "wilcoxonOneSample",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\n#Wilcoxon Mann Whitney analysis\nBSky_Median <- data.frame(Median = median({{dataset.name}}${{selected.tvarbox1 | safe}}, na.rm=TRUE))\nBSky_Wilcoxon_Test = wilcox.test({{dataset.name}}${{selected.tvarbox1 | safe}}, alternative='{{selected.gpbox2 | safe}}', conf.int = TRUE, conf.level={{selected.txtbox1 | safe}}, {{selected.gpbox1 | safe}}, mu = {{selected.txtbox2 | safe}})\nBSkyFormat(BSky_Median, singleTableOutputHeader='Median of {{selected.tvarbox1 | safe}}')\nBSkyFormat(BSky_Wilcoxon_Test)\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "tvarbox1": {
+      "control": "dstVariable",
+      "label": {
+        "t": "tvarbox1"
+      },
+      "no": "tvarbox1",
+      "required": true,
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma"
+    },
+    "label1": {
+      "control": "labelVar",
+      "label": {
+        "t": "label1"
+      },
+      "style": "mt-4",
+      "h": 6
+    },
+    "twosided": {
+      "control": "radioButton",
+      "label": {
+        "t": "twosided"
+      },
+      "no": "gpbox2",
+      "increment": "twosided",
+      "value": "two.sided",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "greater": {
+      "control": "radioButton",
+      "label": {
+        "t": "greater"
+      },
+      "no": "gpbox2",
+      "increment": "greater",
+      "value": "greater",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "less": {
+      "control": "radioButton",
+      "label": {
+        "t": "less"
+      },
+      "no": "gpbox2",
+      "increment": "less",
+      "value": "less",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "label2": {
+      "control": "labelVar",
+      "label": {
+        "t": "label2"
+      },
+      "style": "mt-4",
+      "h": 6
+    },
+    "default": {
+      "control": "radioButton",
+      "label": {
+        "t": "default"
+      },
+      "no": "gpbox1",
+      "increment": "default",
+      "value": "exact = NULL, correct = TRUE",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "exact": {
+      "control": "radioButton",
+      "label": {
+        "t": "exact"
+      },
+      "no": "gpbox1",
+      "increment": "exact",
+      "value": "exact = TRUE, correct = FALSE",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "normal": {
+      "control": "radioButton",
+      "label": {
+        "t": "normal"
+      },
+      "no": "gpbox1",
+      "increment": "normal",
+      "value": "exact = FALSE, correct = FALSE",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "contingency": {
+      "control": "radioButton",
+      "label": {
+        "t": "contingency"
+      },
+      "no": "gpbox1",
+      "style": "mb-2",
+      "increment": "contingency",
+      "value": "exact = FALSE, correct = TRUE",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "null_hypotesys": {
+      "control": "inputSpinner",
+      "no": "txtbox2",
+      "label": {
+        "t": "textbox2"
+      },
+      "min": -9999999,
+      "max": 9999999,
+      "step": 1,
+      "value": 0,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "conf_level": {
+      "control": "inputSpinner",
+      "no": "txtbox1",
+      "label": {
+        "t": "textbox1"
+      },
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "value": 0.95,
+      "extraction": "NoPrefix|UseComma"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "tvarbox1"
+      },
+      {
+        "ref": "label1"
+      },
+      {
+        "ref": "twosided"
+      },
+      {
+        "ref": "greater"
+      },
+      {
+        "ref": "less"
+      },
+      {
+        "ref": "label2"
+      },
+      {
+        "ref": "default"
+      },
+      {
+        "ref": "exact"
+      },
+      {
+        "ref": "normal"
+      },
+      {
+        "ref": "contingency"
+      },
+      {
+        "ref": "null_hypotesys"
+      },
+      {
+        "ref": "conf_level"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-w1",
+    "modal": "wilcoxonOneSample"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

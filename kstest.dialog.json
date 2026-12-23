@@ -1,0 +1,62 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "kstest",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "splitProcessing": false,
+  "templates": {
+    "main": "\n#Runs a Kolmogorov-Smirnov Test to test whether the variable: {{selected.varname | safe}} conforms to a normal distribution\nBSkyResults <- stats::ks.test(x={{dataset.name}}${{selected.varname | safe}}, y=\"pnorm\")\nBSkyFormat( BSkyResults, outputTableRenames = c(\"Kolmogorov-Smirnov Test results for variable: {{selected.varname | safe}}\", \".\"))\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "trg": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "trg"
+      },
+      "no": "trg",
+      "filter": "|Numeric|Scale",
+      "extraction": "Prefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "trg"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-gaussian-function",
+    "modal": "kstest"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  },
+  "handlers": "./kstest.handlers.js"
+}

@@ -1,0 +1,212 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "correlationTestMultivariableLegacy",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "require(stats);\nrequire(RcmdrMisc);\nrequire(corrplot);\nrequire(DescTools);            \nBSkyResults <- BSkyCorrelationMatrix (data= {{dataset.name}},\n\t vars = c({{selected.tvarbox1 | safe}}), \n\tcorrelationType = \"{{selected.gpbox2 | safe}}\", missingValues = \"{{selected.gpbox1 | safe}}\",\n    pValue = \"{{selected.gpbox3 | safe}}\")\nBSkyFormat(BSkyResults)\nBSkyPlotCorrelationMatrix (data= {{dataset.name}},\n\t vars = c({{selected.tvarbox1 | safe}}), \n\tcorrelationType = \"{{selected.gpbox2 | safe}}\", missingValues = \"{{selected.gpbox1 | safe}}\",\n    visualizeCorrelation = {{selected.visualizeCorrelation | safe}}, \n\tplotWeb = {{selected.plotweb | safe}})\nif (exists('BSkyResults')){rm(BSkyResults)}\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "tvarbox": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "tvarbox"
+      },
+      "required": true,
+      "no": "tvarbox1",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed"
+    },
+    "lable1": {
+      "control": "labelVar",
+      "label": {
+        "t": "lable1"
+      },
+      "h": 6,
+      "style": "mt-3"
+    },
+    "radio_pearson": {
+      "control": "radioButton",
+      "label": {
+        "t": "radio_pearson"
+      },
+      "no": "gpbox2",
+      "increment": "pearson",
+      "value": "Pearson",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "radio_spearman": {
+      "control": "radioButton",
+      "label": {
+        "t": "radio_spearman"
+      },
+      "no": "gpbox2",
+      "increment": "spearman",
+      "value": "Spearman",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "lable2": {
+      "control": "labelVar",
+      "label": {
+        "t": "lable2"
+      },
+      "h": 6,
+      "style": "mt-3"
+    },
+    "radio_cc": {
+      "control": "radioButton",
+      "label": {
+        "t": "radio_cc"
+      },
+      "no": "gpbox1",
+      "increment": "completeCases",
+      "value": "complete.obs",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "radio_pairwise": {
+      "control": "radioButton",
+      "label": {
+        "t": "radio_pairwise"
+      },
+      "no": "gpbox1",
+      "increment": "pairwiseComplete",
+      "value": "pairwise.complete.obs",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "lable3": {
+      "control": "labelVar",
+      "label": {
+        "t": "lable3"
+      },
+      "h": 6,
+      "style": "mt-3"
+    },
+    "ajp": {
+      "control": "radioButton",
+      "label": {
+        "t": "ajp"
+      },
+      "no": "gpbox3",
+      "increment": "adjP",
+      "value": "adjP",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "unajp": {
+      "control": "radioButton",
+      "label": {
+        "t": "unajp"
+      },
+      "no": "gpbox3",
+      "increment": "unAdjP",
+      "value": "unAdjP",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "bothp": {
+      "control": "radioButton",
+      "label": {
+        "t": "bothp"
+      },
+      "no": "gpbox3",
+      "increment": "bothP",
+      "value": "bothP",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "vis_cor": {
+      "control": "checkbox",
+      "label": {
+        "t": "vis_cor"
+      },
+      "no": "visualizeCorrelation",
+      "extraction": "Boolean",
+      "style": "mt-3"
+    },
+    "vis_plot": {
+      "control": "checkbox",
+      "label": {
+        "t": "vis_plot"
+      },
+      "no": "plotweb",
+      "newline": true,
+      "extraction": "Boolean"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "tvarbox"
+      },
+      {
+        "ref": "lable1"
+      },
+      {
+        "ref": "radio_pearson"
+      },
+      {
+        "ref": "radio_spearman"
+      },
+      {
+        "ref": "lable2"
+      },
+      {
+        "ref": "radio_cc"
+      },
+      {
+        "ref": "radio_pairwise"
+      },
+      {
+        "ref": "lable3"
+      },
+      {
+        "ref": "ajp"
+      },
+      {
+        "ref": "unajp"
+      },
+      {
+        "ref": "bothp"
+      },
+      {
+        "ref": "vis_cor"
+      },
+      {
+        "ref": "vis_plot"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-link",
+    "modal": "correlationTestMultivariableLegacy"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "kruskalWallisTest",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nrequire(dplyr)\nrequire(coin)\nrequire(ggplot2);\nrequire(ggthemes);\nBSkySummaries <- {{dataset.name}} %>%\n\tdplyr::group_by( {{selected.tvarbox2 | safe}} ) %>%\n\tdplyr::summarize( count =dplyr::n(),\n\t\tmin = base::min( {{selected.tvarbox1 | safe}}, na.rm = TRUE),\n\t\tQuantile_1st_25 =stats::quantile( {{selected.tvarbox1 | safe}},\n\t\tprobs = 0.25,na.rm=TRUE),\n\t\tmean=base::mean( {{selected.tvarbox1 | safe}}, na.rm =TRUE),\n\t\tmedian=stats::median( {{selected.tvarbox1 | safe}}, na.rm =TRUE),\n\t\tQuantile_3rd_75 =stats::quantile( {{selected.tvarbox1 | safe}},\n\t\tprobs = 0.75, na.rm = TRUE),\n        max=base::max( {{selected.tvarbox1 | safe}}, na.rm =TRUE),\n\t\tvariance = stats::var( {{selected.tvarbox1 | safe}}, na.rm =TRUE),\n\t\tstd_err = BlueSky::bskystderr( {{selected.tvarbox1 | safe}}),\n\t\tskewness = moments::skewness( {{selected.tvarbox1 | safe}}, na.rm =TRUE),\n\t\tkurtosis = moments::kurtosis( {{selected.tvarbox1 | safe}}, na.rm =TRUE))\n#Adding the target variable to the results\nBSkySummaries = cbind( TargetVariable = rep(\"{{selected.tvarbox1 | safe}}\", nrow(BSkySummaries)),BSkySummaries)\nBSkyFormat(BSkySummaries, singleTableOutputHeader = \"Summary Statistics\")\n\n#Boxplot\nggplot(data={{dataset.name}}, aes( x = {{selected.tvarbox2 | safe}}, y = {{selected.tvarbox1 | safe}}  )) +\n    geom_boxplot( alpha=1,) +\n    labs(x=\"{{selected.tvarbox2 | safe}}\",y=\"{{selected.tvarbox1 | safe}}\", title= \"Boxplot for variable: {{selected.tvarbox1 | safe}}, grouped by: {{selected.tvarbox2 | safe}}\") +\n    xlab(\"{{selected.tvarbox2 | safe}}\") + ylab(\"{{selected.tvarbox1 | safe}}\") + {{selected.BSkyThemes | safe}}\n\n#Run the test\n{{if (options.selected.testmethodbox ==\"0\") }}BSky_Kruskal_Test = coin::kruskal_test( {{selected.tvarbox1 | safe}} ~ {{selected.tvarbox2 | safe}}, \n\tdata = {{dataset.name}}, distribution = \"asymptotic\"){{/if}}\n{{if (options.selected.testmethodbox ==\"1\") }}BSky_Kruskal_Test = coin::kruskal_test( {{selected.tvarbox1 | safe}} ~ {{selected.tvarbox2 | safe}}, \n\tdata = {{dataset.name}}, distribution = approximate(nresample = {{if (options.selected.simulations ==\"\")}}10000{{#else}}{{selected.simulations | safe}}{{/if}})){{/if}}\n{{if (options.selected.testmethodbox ==\"2\") }}BSky_Kruskal_Test = coin::kruskal_test( {{selected.tvarbox1 | safe}} ~ {{selected.tvarbox2 | safe}}, \n\tdata = {{dataset.name}}, distribution = \"exact\"){{/if}}\n\n#Display results in the output window\n# Creating a dataframe that contains the statistic and p-value\nBSkyKruskalStatResults = data.frame(Chi.squared = statistic(BSky_Kruskal_Test), P.value = pvalue(BSky_Kruskal_Test))\nBSkyFormat(BSkyKruskalStatResults, \n\tsingleTableOutputHeader = paste (\"Kruskal-Wallis Test - \", \"{{selected.tvarbox1 | safe}}\", \" By \", \"{{selected.tvarbox2 | safe}}\", sep =\"\"))\n# Creating a dataframe that contains additional statistics p-value, expectation, variance, covariance\nBSkyKruskalAddResults = data.frame(Expectation = expectation(BSky_Kruskal_Test)[,1], \n\tVariance = variance(BSky_Kruskal_Test)[,1], \n\tCovariance = covariance(BSky_Kruskal_Test)[,1])\nBSkyFormat(BSkyKruskalAddResults, \n\tsingleTableOutputHeader = paste (\"Aditional Statistics For Kruskal-Wallis Test - \", \"{{selected.tvarbox1 | safe}}\", \" By \", \"{{selected.tvarbox2 | safe}}\", sep =\"\"))\n\n# pairwise group tests\nif (nlevels({{dataset.name}}${{selected.tvarbox2 | safe}}) > 2)\n{\n    BSky.pw.tests <- pairwise.wilcox.test({{dataset.name}}${{selected.tvarbox1 | safe}},\n\t{{dataset.name}}${{selected.tvarbox2 | safe}}, p.adjust.method=\"{{selected.padjust | safe}}\")\n    #For numeric rowlabels to show up using BSkyFormat\n    #rownames(BSky.pw.tests$p.value) <- paste0(rownames(BSky.pw.tests$p.value), \".\")\n    BSkyFormat(BSky.pw.tests, \n\toutputTableRenames = c(\"Overview of Pairwise Comparison\", \"P-value for Pairwise Test\"))  \n}\n#Cleaning up temporary objects\nif ( exists(\"BSkySummaries\")) rm(BSkySummaries)\nif ( exists(\"BSky_Kruskal_Test\")) rm(BSky_Kruskal_Test)\nif ( exists(\"BSkyKruskalStatResults\")) rm(BSkyKruskalStatResults)\nif ( exists(\"BSkyKruskalAddResults\")) rm(BSkyKruskalAddResults)\nif ( exists(\"BSky.pw.tests\")) rm(BSky.pw.tests)\n"
+  },
+  "controls": {
+    "label0": {
+      "control": "labelVar",
+      "no": "header",
+      "label": {
+        "t": "header"
+      },
+      "h": 9
+    },
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "tvarbox1": {
+      "control": "dstVariable",
+      "label": {
+        "t": "tvarbox1"
+      },
+      "no": "tvarbox1",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "required": true
+    },
+    "tvarbox2": {
+      "control": "dstVariable",
+      "label": {
+        "t": "tvarbox2"
+      },
+      "no": "tvarbox2",
+      "filter": "Numeric|Logical|Ordinal|Nominal",
+      "extraction": "NoPrefix|UseComma",
+      "required": true
+    },
+    "label1": {
+      "control": "labelVar",
+      "no": "label1",
+      "label": {
+        "t": "label1"
+      },
+      "h": 9
+    },
+    "default": {
+      "control": "radioButton",
+      "label": {
+        "t": "default"
+      },
+      "no": "testmethodbox",
+      "increment": "default",
+      "value": "0",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "normal": {
+      "control": "radioButton",
+      "label": {
+        "t": "normal"
+      },
+      "no": "testmethodbox",
+      "increment": "normal",
+      "value": "1",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "simulations": {
+      "control": "inputSpinner",
+      "no": "simulations",
+      "label": {
+        "t": "simulations"
+      },
+      "min": 1,
+      "style": "ms-2",
+      "max": 9999999,
+      "step": 1,
+      "value": 10000,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "exact": {
+      "control": "radioButton",
+      "label": {
+        "t": "exact"
+      },
+      "no": "testmethodbox",
+      "increment": "exact",
+      "style": "mb-2",
+      "value": "2",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "padjust": {
+      "control": "comboBox",
+      "no": "padjust",
+      "label": {
+        "t": "padjust"
+      },
+      "multiple": false,
+      "extraction": "NoPrefix|UseComma",
+      "options": [
+        "holm",
+        "hochberg",
+        "hommel",
+        "bonferroni",
+        "fdr",
+        "BY",
+        "none"
+      ],
+      "default": "holm"
+    },
+    "ties": {
+      "control": "comboBox",
+      "no": "ties",
+      "label": {
+        "t": "ties"
+      },
+      "multiple": false,
+      "extraction": "NoPrefix|UseComma",
+      "options": [
+        "mid-ranks",
+        "average-scores"
+      ],
+      "default": "mid-ranks"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "tvarbox1"
+      },
+      {
+        "ref": "tvarbox2"
+      },
+      {
+        "ref": "label1"
+      },
+      {
+        "ref": "default"
+      },
+      {
+        "ref": "normal"
+      },
+      {
+        "ref": "simulations"
+      },
+      {
+        "ref": "exact"
+      },
+      {
+        "ref": "padjust"
+      },
+      {
+        "ref": "ties"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-kw",
+    "modal": "kruskalWallisTest"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

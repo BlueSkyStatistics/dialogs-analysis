@@ -1,0 +1,309 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "repeatedMeasuresAnovaL",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nrequire(afex)\nrequire(ggplot2)\nrequire(car)\nrequire(emmeans)\nrequire(dplyr)\nrequire(heplots)\nrequire(tidyr)\n#Creating the model\n{{selected.modelname | safe}} <- afex::aov_ez(data = {{dataset.name}}, dv = \"{{selected.dependentVariable | safe}}\", \n\tid = \"{{selected.subjectID | safe}}\", within = c(\"{{selected.response | safe}}\"),{{if (options.selected.Fixed !=\"\")}}\n\tbetween = c(\"{{selected.Fixed | safe}}\"),{{/if}}{{if (options.selected.covariates !=\"\")}}\n\tcovariate=c({{selected.covariates | safe}}), factorize = FALSE, {{/if}}\n\tanova_table = list(es = \"pes\"))\n#Summarizing the model\nBSkyRepMeasuresSummary <- summary({{selected.modelname | safe}})\nBSkyFormat(BSkyRepMeasuresSummary)\nBSkyFormat(as.data.frame({{selected.modelname | safe}}$anova_table), \n\toutputTableIndex = c(tableone=1), \n\toutputColumnIndex = c(tableone=c(3,5)), \n\tsingleTableOutputHeader =\"Additional ANOVA values\")\n\n{{if (options.selected.Fixed !=\"\")}}\n#Reshaping data to run Box's M\nBSkyReshapedData <- {{dataset.name}} %>%\n\ttidyr::pivot_wider(id_cols = c({{selected.subjectID | safe}},{{selected.Fixed | safe}} ),\n\tnames_from =c({{selected.response | safe}}),\n\tvalues_from=c({{selected.dependentVariable | safe}}),\n\tnames_prefix =\"{{selected.dependentVariable | safe}}_\",\n\tnames_sort= TRUE) %>% dplyr::select (-{{selected.subjectID | safe}})\n#Converting BSkyReshapedData to a dataframe for compatibility with Box's M\nBSkyReshapedData = as.data.frame(BSkyReshapedData)\n#The factor for Box's M\nboxMFactor <- c(\"{{selected.Fixed | safe}}\")\n#Dependent variables for Box's M\nboxMDependentVariables <- names(BSkyReshapedData) [-which(names(BSkyReshapedData) %in% boxMFactor)]\n\n#Running Box's M\nBSkyBoxMRes <- heplots::boxM(BSkyReshapedData[,boxMDependentVariables], group=BSkyReshapedData[,boxMFactor])\nBSkyFormat(BSkyBoxMRes, outputTableIndex = c(tableone=1, tabletwo=2))\n{{if (options.selected.displayBoxMDetails == \"TRUE\")}}\n# Display details on Box's M\nBSkyBoxMSummaryRes <- summary(BSkyBoxMRes, quiet=TRUE)\n\nBSkyFormat(BSkyBoxMSummaryRes ,outputTableRenames = c(\"Log of covariance determinants:\", \"Eigenvalues:\", \n\t\"Statistics based on eigenvalues:\"))\n\n{{/if}}\n{{/if}}\n{{if (options.selected.Fixed ==\"\")}}\nBSkyFormat(data.frame(Message = \"Box's M cannot be run as a between subjects factor is not specified\"))\n{{/if}}\n{{if (options.selected.plotMeansCI == \"TRUE\")}}\n#Plot of means and confidence intervals\nafex_plot({{selected.modelname | safe}}, x = \"{{selected.response | safe}}\", {{if (options.selected.Fixed !=\"\")}}\n\ttrace = \"{{selected.Fixed | safe}}\", {{/if}}error = \"within\", \n    error_ci = TRUE, error_level = 0.95,\n    data_plot = TRUE, legend_title = \"Plot of means\")\n\n{{/if}}\n{{if (options.selected.chk5==\"TRUE\" || options.selected.chk3==\"TRUE\")}}\n#Estimated marginal means\n#Within subjects\nBSkyEmmWithinSubj <- {{selected.modelname | safe}} %>% \n\t emmeans::emmeans(~{{selected.response | safe}})\nBSkyFormat(data.frame(BSkyEmmWithinSubj), \n\tsingleTableOutputHeader =\"Estimated marginal means for within subjects factor: {{selected.response | safe}}, CI=0.95\")\n{{if (options.selected.Fixed !=\"\")}}\n#Between subjects\nBSkyEmmBetweenSubj <- {{selected.modelname | safe}} %>% \n\t emmeans::emmeans(~{{selected.Fixed | safe}})\nBSkyFormat(data.frame(BSkyEmmBetweenSubj), \n\tsingleTableOutputHeader =\"Estimated marginal means for between subjects factor: {{selected.Fixed | safe}}, CI=0.95\")\n#With interactions\nBSkyEmmWithInteractions <- {{selected.modelname | safe}} %>% \n\temmeans::emmeans(~{{selected.Fixed | safe}}:{{selected.response | safe}})\nBSkyFormat(data.frame(BSkyEmmWithInteractions), \n\tsingleTableOutputHeader =\"Estimated marginal means with Interactions: {{selected.Fixed | safe}}:{{selected.response | safe}}, CI=0.95\")\n\n{{/if}}\n{{/if}}\n{{if (options.selected.chk3==\"TRUE\")}}\n#Posthocs\n#Posthoc for within subject factor\nresContrastsWithinSubj <- emmeans::contrast(BSkyEmmWithinSubj, \n\tmethod = \"{{selected.combon | safe}}\", adjust = \"{{selected.adjust | safe}}\")\nresSummaryContWithinSubj <- summary(resContrastsWithinSubj)\ncat(\"\\n\\n\\n\")\ncat(attributes(resSummaryContWithinSubj)$mesg,sep = \"\\n\")\nBSkyFormat(data.frame(resSummaryContWithinSubj), \n\tsingleTableOutputHeader = \"Post-hoc tests for: {{selected.dependentVariable | safe}} as a function of: {{selected.response | safe}} (using method = {{selected.combon | safe}})\")\n{{if (options.selected.Fixed !=\"\")}}\n#Posthoc for between subject factor\nresContrastsBetweenSubj <- emmeans::contrast(BSkyEmmBetweenSubj, \n\tmethod = \"{{selected.combon | safe}}\",adjust = \"{{selected.adjust | safe}}\")\nresSummaryContBetweenSubj <- summary(resContrastsBetweenSubj)\ncat(\"\\n\\n\\n\")\ncat(attributes(resSummaryContBetweenSubj)$mesg,sep = \"\\n\")\nBSkyFormat(data.frame(resSummaryContBetweenSubj),\n\tsingleTableOutputHeader = \"Post-hoc tests for: {{selected.dependentVariable | safe}} as a function of: {{selected.Fixed | safe}} (using method = {{selected.combon | safe}})\")\n\n{{/if}}\n{{/if}}\n{{if (options.selected.simpleEffectsTest==\"TRUE\" && options.selected.Fixed != \"\")}}\n#Simple effects test = Posthocs with interaction\nresContWithInteractions <- emmeans::contrast(BSkyEmmWithInteractions,\n\tmethod = \"{{selected.combon | safe}}\",\n\tadjust = \"{{selected.adjust | safe}}\")\nresSummaryContWithInteractions <- summary(resContWithInteractions)\ncat(\"\\n\\n\\n\")\ncat(attributes(resSummaryContWithInteractions)$mesg,sep = \"\\n\")\nBSkyFormat(data.frame(resSummaryContWithInteractions), \n\tsingleTableOutputHeader = \"Simple effects test: {{selected.dependentVariable | safe}} for {{selected.response | safe}} by {{selected.Fixed | safe}} (using method = {{selected.combon | safe}})\")\n\n{{/if}}\n{{if (options.selected.simpleEffectsTest==\"TRUE\" && options.selected.Fixed == \"\")}}\nBSkyFormat(data.frame(Message = \"Simple effects tests cannot be run as a between subjects factor is not specified\"))\n{{/if}}\n{{if (options.selected.brownForsythe==\"TRUE\" && options.selected.Fixed != \"\")}}\n# Brown-Forsythe test on between subject factor \nBSkyBrFoFactor <- leveneTest({{selected.dependentVariable | safe}} ~ {{selected.Fixed | safe}}, \n\tdata={{dataset.name}}, center=median)\nBSkyFormat(as.data.frame(BSkyBrFoFactor),\n\tsingleTableOutputHeader = \"Brown-Forsythe test, with between subject factor: {{selected.Fixed | safe}}, group = {{selected.Fixed | safe}} \")\n# Brown-Forsythe test on between subject * within subject factor\nBSkyBrFoFactor <- leveneTest({{selected.dependentVariable | safe}} ~ {{selected.response | safe}}*{{selected.Fixed | safe}}, \n\tdata={{dataset.name}}, center=median)\nBSkyFormat(as.data.frame(BSkyBrFoFactor),\n\tsingleTableOutputHeader = \"Brown-Forsythe test of: {{selected.response | safe}} by: {{selected.Fixed | safe}}, group = {{selected.response | safe}}\")\n\n{{/if}}\n{{if (options.selected.brownForsythe ==\"TRUE\" && options.selected.Fixed == \"\")}}\nBSkyFormat(data.frame(Message = \"Brown-Forsythe test cannot be run as a between subjects factor is not specified\"))\n{{/if}}\n{{if (options.selected.levenesTest==\"TRUE\" && options.selected.Fixed != \"\")}}\n#Levene's test on between subject factor \nBSkyLevenesFactor <- leveneTest({{selected.dependentVariable | safe}} ~ {{selected.Fixed | safe }},\n\tdata={{dataset.name}}, center=mean)\nBSkyFormat(as.data.frame(BSkyLevenesFactor), \n\tsingleTableOutputHeader = \"Levene's test for homogenity of variances center = mean, group = {{selected.Fixed | safe}}\")\n#Levene's test on between subject * within subject factor\nBSkyLevenesFactor <- leveneTest({{selected.dependentVariable | safe}} ~ {{selected.response | safe}}*{{selected.Fixed | safe}},\n\tdata={{dataset.name}}, center=mean)\nBSkyFormat(as.data.frame(BSkyLevenesFactor), \n\tsingleTableOutputHeader = \"Levene's test for homogenity of variances center = mean, group = {{selected.response | safe}}\")\n{{/if}}\n{{if (options.selected.levenesTest ==\"TRUE\" && options.selected.Fixed == \"\")}}\nBSkyFormat(data.frame(Message = \"Levene's test cannot be run as a between subjects factor is not specified\"))\n{{/if}}\n\n#Removing temporary objects\nif (exists('BSkyRepMeasuresSummary')) rm(BSkyRepMeasuresSummary)\nif (exists('BSkyDescBetweenSubj')) rm(BSkyDescBetweenSubj)\nif (exists('BSkyEmmBetweenSubj')) rm(BSkyEmmBetweenSubj)\nif (exists('BSkyEmmWithinSubj')) rm(BSkyEmmWithinSubj)\nif (exists('BSkyEmmWithInteractions')) rm(BSkyEmmWithInteractions)\nif (exists('resContrastsWithinSubj')) rm(resContrastsWithinSubj)\nif (exists('resContrastsBetweenSubj')) rm(resContrastsBetweenSubj)\nif (exists('resSummaryContWithinSubj')) rm(resSummaryContWithinSubj) \nif (exists('resSummaryContBetweenSubj')) rm(resSummaryContBetweenSubj)\nif (exists('resSummaryContWithInteractions')) rm(resSummaryContWithInteractions)\nif (exists('BSkyReshapedData')) rm(BSkyReshapedData)\nif( exists('BSkyBoxMRes')) rm(BSkyBoxMRes) \nif( exists('boxMFactor')) rm(boxMFactor) \nif( exists('BSkyBoxMRes')) rm(BSkyBoxMRes)\nif (exists('BSkyBoxMSummaryRes')) rm(BSkyBoxMSummaryRes)\nif (exists('BSkyBrFoFactor')) rm(BSkyBrFoFactor) \nif (exists('BSkyLevenesFactor')) rm(BSkyLevenesFactor)\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "modelname": {
+      "control": "input",
+      "no": "modelname",
+      "label": {
+        "t": "modelname"
+      },
+      "placeholder": "",
+      "required": true,
+      "type": "character",
+      "extraction": "TextAsIs",
+      "value": "RepMeasuresAnova",
+      "overwrite": "dataset"
+    },
+    "dependentVariable": {
+      "control": "dstVariable",
+      "label": {
+        "t": "dependentVariable"
+      },
+      "no": "dependentVariable",
+      "filter": "String|Numeric|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "subjectID": {
+      "control": "dstVariable",
+      "label": {
+        "t": "subjectID"
+      },
+      "no": "subjectID",
+      "filter": "String|Numeric|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "response": {
+      "control": "dstVariable",
+      "label": {
+        "t": "response"
+      },
+      "no": "response",
+      "filter": "String|Numeric|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "Fixed": {
+      "control": "dstVariable",
+      "label": {
+        "t": "Fixed"
+      },
+      "no": "Fixed",
+      "filter": "String|Numeric|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "covariates": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "covariates"
+      },
+      "no": "covariates",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed",
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "plotMeansCI": {
+      "control": "checkbox",
+      "label": {
+        "t": "plotMeansCI"
+      },
+      "newline": true,
+      "checked": true,
+      "no": "plotMeansCI",
+      "extraction": "Boolean"
+    },
+    "Summary": {
+      "control": "checkbox",
+      "label": {
+        "t": "Summary"
+      },
+      "newline": true,
+      "checked": true,
+      "no": "chk5",
+      "style": "mb-2",
+      "extraction": "Boolean"
+    },
+    "Scatter_plot": {
+      "control": "checkbox",
+      "label": {
+        "t": "Scatter_plot"
+      },
+      "newline": true,
+      "no": "chk3",
+      "extraction": "Boolean"
+    },
+    "brownForsythe": {
+      "control": "checkbox",
+      "label": {
+        "t": "brownForsythe"
+      },
+      "no": "brownForsythe",
+      "newline": true,
+      "extraction": "Boolean"
+    },
+    "levenesTest": {
+      "control": "checkbox",
+      "label": {
+        "t": "levenesTest"
+      },
+      "no": "levenesTest",
+      "newline": true,
+      "extraction": "Boolean"
+    },
+    "simpleEffectsTest": {
+      "control": "checkbox",
+      "label": {
+        "t": "simpleEffectsTest"
+      },
+      "no": "simpleEffectsTest",
+      "newline": true,
+      "extraction": "Boolean"
+    },
+    "displayBoxMDetails": {
+      "control": "checkbox",
+      "label": {
+        "t": "displayBoxMDetails"
+      },
+      "no": "displayBoxMDetails",
+      "newline": true,
+      "extraction": "Boolean"
+    },
+    "label2": {
+      "control": "labelVar",
+      "label": {
+        "t": "label2"
+      },
+      "h": 6
+    },
+    "helpText": {
+      "control": "labelVar",
+      "label": {
+        "t": "helpText"
+      },
+      "h": 6
+    },
+    "combon": {
+      "control": "comboBox",
+      "no": "combon",
+      "label": {
+        "t": "combon"
+      },
+      "multiple": false,
+      "extraction": "NoPrefix|UseComma",
+      "options": [
+        "pairwise",
+        "revpairwise",
+        "poly",
+        "trt.vs.ctrl1",
+        "trt.vs.ctrlk",
+        "eff",
+        "def",
+        "consec",
+        "mean_chg"
+      ],
+      "default": "pairwise"
+    },
+    "adjust": {
+      "control": "comboBox",
+      "no": "adjust",
+      "label": {
+        "t": "adjust"
+      },
+      "multiple": false,
+      "extraction": "NoPrefix|UseComma",
+      "options": [
+        "holm",
+        "BY",
+        "bonferroni",
+        "fdr",
+        "hochberg",
+        "BH",
+        "hommel",
+        "none",
+        "mvt",
+        "scheffe",
+        "sidak",
+        "tukey"
+      ],
+      "default": "none"
+    },
+    "RepeatedMeasures_options": {
+      "control": "optionsVar",
+      "no": "RepeatedMeasures_options",
+      "content": [
+        {
+          "ref": "plotMeansCI"
+        },
+        {
+          "ref": "Summary"
+        },
+        {
+          "ref": "label2"
+        },
+        {
+          "ref": "combon"
+        },
+        {
+          "ref": "adjust"
+        },
+        {
+          "ref": "Scatter_plot"
+        },
+        {
+          "ref": "simpleEffectsTest"
+        },
+        {
+          "ref": "displayBoxMDetails"
+        },
+        {
+          "ref": "brownForsythe"
+        },
+        {
+          "ref": "levenesTest"
+        }
+      ]
+    }
+  },
+  "layout": {
+    "head": [
+      {
+        "ref": "helpText"
+      }
+    ],
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "modelname"
+      },
+      {
+        "ref": "dependentVariable"
+      },
+      {
+        "ref": "subjectID"
+      },
+      {
+        "ref": "response"
+      },
+      {
+        "ref": "Fixed"
+      },
+      {
+        "ref": "covariates"
+      }
+    ],
+    "bottom": [
+      {
+        "ref": "RepeatedMeasures_options"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-repeated_measures-long",
+    "modal": "repeatedMeasuresAnovaL"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

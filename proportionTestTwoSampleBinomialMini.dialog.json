@@ -1,0 +1,349 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "proportionTestTwoSampleBinomialMini",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\n{{if (options.selected.gpbox1 ==\"dataInCols\")}}\n{{if (options.selected.tvarbox1 ==\"\" || options.selected.tvarbox2 ==\"\")}}\n    cat(\"You need to drag and drop variables to the list boxes with labels numeric of factor with 2 levels/values only and numeric or factor with 2 levels/values only\")\n{{#else}}\ntwoPropTestBothSamplesSingleColMini( dataset =\"{{dataset.name}}\", col1_name =\"{{ selected.tvarbox1 | safe}}\", col2_name= \"{{ selected.tvarbox2 | safe}}\",\n    p={{selected.txtbox2 | safe}}, alternate=\"{{selected.gpbox2 | safe}}\", conf.level={{selected.txtbox1 | safe}}, testMethod =\"{{selected.method | safe}}\")\n{{/if}}\n{{/if}}\n{{if (options.selected.gpbox1 ==\"dataInOneCols\")}}\n{{if (options.selected.tvarbox3 ==\"\" || options.selected.tvarbox4 ==\"\")}}\n    cat(\"You need to drag and drop variables to the list boxes with labels numeric label and factor variable with 2 levels/values only\")\n{{#else}}\nBSkyTwoPropTestSingleColMini( dataset =\"{{dataset.name}}\", col1_name =\"{{ selected.tvarbox3 | safe}}\", col2_name= \"{{ selected.tvarbox4 | safe}}\",\n    p={{selected.txtbox2 | safe}}, alternate=\"{{selected.gpbox2 | safe}}\", conf.level={{selected.txtbox1 | safe}}, testMethod =\"{{selected.method | safe}}\")\n{{/if}}\n{{/if}}\n{{if (options.selected.gpbox1 ==\"summarized\")}}\nBSky2SampleProportionMT( x1={{selected.noOfEvents | safe}}, x2={{selected.noOfEvents2 | safe}},\n    n1={{selected. noOfTrials | safe}}, n2={{selected. noOfTrials2 | safe}}, p={{selected.txtbox2 | safe}}, \n    alternate=\"{{selected.gpbox2 | safe}}\", conf.level={{selected.txtbox1 | safe}}, testMethod =\"{{selected.method | safe}}\")\n{{/if}}\n\n\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "dataInCols": {
+      "control": "radioButton",
+      "label": {
+        "t": "dataInCols"
+      },
+      "no": "gpbox1",
+      "increment": "dataInCols",
+      "value": "dataInCols",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "dataInOneCols": {
+      "control": "radioButton",
+      "label": {
+        "t": "dataInOneCols"
+      },
+      "no": "gpbox1",
+      "increment": "dataInOneCols",
+      "dependant_objects": [
+        "tvarbox3",
+        "tvarbox4"
+      ],
+      "required": true,
+      "value": "dataInOneCols",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "summarized": {
+      "control": "radioButton",
+      "label": {
+        "t": "summarized"
+      },
+      "no": "gpbox1",
+      "increment": "summarized",
+      "dependant_objects": [
+        "noOfEvents",
+        "noOfTrials",
+        "noOfEvents2",
+        "noOfTrials2"
+      ],
+      "value": "summarized",
+      "required": true,
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "tvarbox1": {
+      "control": "dstVariable",
+      "label": {
+        "t": "tvarbox1"
+      },
+      "no": "tvarbox1",
+      "filter": "Numeric|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma"
+    },
+    "tvarbox2": {
+      "control": "dstVariable",
+      "label": {
+        "t": "tvarbox2"
+      },
+      "no": "tvarbox2",
+      "filter": "Numeric|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma"
+    },
+    "tvarbox3": {
+      "control": "dstVariable",
+      "label": {
+        "t": "tvarbox3"
+      },
+      "no": "tvarbox3",
+      "filter": "Numeric|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma"
+    },
+    "tvarbox4": {
+      "control": "dstVariable",
+      "label": {
+        "t": "tvarbox4"
+      },
+      "no": "tvarbox4",
+      "filter": "Numeric|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma"
+    },
+    "label2": {
+      "control": "labelVar",
+      "label": {
+        "t": "label2"
+      },
+      "style": "mt-3",
+      "h": 5
+    },
+    "noOfEvents": {
+      "control": "input",
+      "no": "noOfEvents",
+      "label": {
+        "t": "noOfEvents"
+      },
+      "placeholder": "",
+      "allow_spaces": true,
+      "enabled": false,
+      "width": "w-25",
+      "ml": 4,
+      "type": "numeric",
+      "extraction": "TextAsIs",
+      "value": ""
+    },
+    "noOfTrials": {
+      "control": "input",
+      "no": "noOfTrials",
+      "label": {
+        "t": "noOfTrials"
+      },
+      "placeholder": "",
+      "ml": 4,
+      "enabled": false,
+      "allow_spaces": true,
+      "width": "w-25",
+      "type": "numeric",
+      "extraction": "TextAsIs",
+      "value": ""
+    },
+    "label3": {
+      "control": "labelVar",
+      "label": {
+        "t": "label3"
+      },
+      "style": "mt-3",
+      "h": 5
+    },
+    "noOfEvents2": {
+      "control": "input",
+      "no": "noOfEvents2",
+      "label": {
+        "t": "noOfEvents2"
+      },
+      "placeholder": "",
+      "allow_spaces": true,
+      "enabled": false,
+      "width": "w-25",
+      "ml": 4,
+      "type": "numeric",
+      "extraction": "TextAsIs",
+      "value": ""
+    },
+    "noOfTrials2": {
+      "control": "input",
+      "no": "noOfTrials2",
+      "label": {
+        "t": "noOfTrials2"
+      },
+      "placeholder": "",
+      "ml": 4,
+      "enabled": false,
+      "allow_spaces": true,
+      "width": "w-25",
+      "type": "numeric",
+      "extraction": "TextAsIs",
+      "value": ""
+    },
+    "label1": {
+      "control": "labelVar",
+      "label": {
+        "t": "label1"
+      },
+      "style": "mt-3",
+      "h": 6
+    },
+    "test1": {
+      "control": "radioButton",
+      "label": {
+        "t": "test1"
+      },
+      "no": "gpbox2",
+      "increment": "twosided",
+      "value": "two.sided",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "test2": {
+      "control": "radioButton",
+      "label": {
+        "t": "test2"
+      },
+      "no": "gpbox2",
+      "increment": "greater",
+      "value": "greater",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "test3": {
+      "control": "radioButton",
+      "label": {
+        "t": "test3"
+      },
+      "no": "gpbox2",
+      "increment": "less",
+      "value": "less",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "txtbox1": {
+      "control": "inputSpinner",
+      "no": "txtbox1",
+      "label": {
+        "t": "txtbox1"
+      },
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "value": 0.95,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "txtbox2": {
+      "control": "inputSpinner",
+      "no": "txtbox2",
+      "label": {
+        "t": "txtbox2"
+      },
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "value": 0,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "chkbox1": {
+      "control": "checkbox",
+      "label": {
+        "t": "chkbox1"
+      },
+      "no": "chkbox1",
+      "extraction": "Boolean"
+    },
+    "method": {
+      "control": "comboBox",
+      "no": "method",
+      "label": {
+        "t": "method"
+      },
+      "multiple": false,
+      "extraction": "NoPrefix|UseComma",
+      "options": [
+        "Estimate proportions separately",
+        "Use pooled estimate of the proportion"
+      ],
+      "default": "Estimate proportions separately"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "dataInCols"
+      },
+      {
+        "ref": "tvarbox1"
+      },
+      {
+        "ref": "tvarbox2"
+      },
+      {
+        "ref": "dataInOneCols"
+      },
+      {
+        "ref": "tvarbox3"
+      },
+      {
+        "ref": "tvarbox4"
+      },
+      {
+        "ref": "summarized"
+      },
+      {
+        "ref": "label2"
+      },
+      {
+        "ref": "noOfEvents"
+      },
+      {
+        "ref": "noOfTrials"
+      },
+      {
+        "ref": "label3"
+      },
+      {
+        "ref": "noOfEvents2"
+      },
+      {
+        "ref": "noOfTrials2"
+      },
+      {
+        "ref": "label1"
+      },
+      {
+        "ref": "test1"
+      },
+      {
+        "ref": "test2"
+      },
+      {
+        "ref": "test3"
+      },
+      {
+        "ref": "txtbox1"
+      },
+      {
+        "ref": "txtbox2"
+      },
+      {
+        "ref": "method"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-p1",
+    "modal": "proportionTestTwoSampleBinomialMini",
+    "datasetRequired": false
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

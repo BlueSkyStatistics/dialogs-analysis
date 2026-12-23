@@ -1,0 +1,153 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "tTestPairedSamples",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nrequire(psych)\nrequire(dplyr)\n#Summary Statistics\nBSkyFormat (as.data.frame({{dataset.name}} %>% dplyr::select({{selected.tvarbox1 | safe}}, {{selected.tvarbox2 | safe}}) %>% na.omit %>% psych::describe()), singleTableOutputHeader =\"Summary Statistics\" )\n#Paired sample t.test\nBSky_Paired_t_Test = t.test({{dataset.name}}${{selected.tvarbox1 | safe}}, {{dataset.name}}${{selected.tvarbox2 | safe}}, \n    alternative='{{selected.gpbox2 | safe}}', conf.level={{selected.txtbox1 | safe}}, \n    mu={{selected.txtbox2 | safe}}, paired=TRUE)\nBSkyFormat(BSky_Paired_t_Test)\n#remove(BSkySummary)\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "tvarbox1": {
+      "control": "dstVariable",
+      "label": {
+        "t": "tvarbox1"
+      },
+      "no": "tvarbox1",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "tvarbox2": {
+      "control": "dstVariable",
+      "label": {
+        "t": "tvarbox2"
+      },
+      "no": "tvarbox2",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "label1": {
+      "control": "labelVar",
+      "label": {
+        "t": "label1"
+      },
+      "style": "mt-2",
+      "h": 6
+    },
+    "test1": {
+      "control": "radioButton",
+      "label": {
+        "t": "test1"
+      },
+      "no": "gpbox2",
+      "increment": "test1",
+      "value": "two.sided",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "test2": {
+      "control": "radioButton",
+      "label": {
+        "t": "test2"
+      },
+      "no": "gpbox2",
+      "increment": "test2",
+      "value": "greater",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "test3": {
+      "control": "radioButton",
+      "label": {
+        "t": "test3"
+      },
+      "no": "gpbox2",
+      "increment": "test3",
+      "value": "less",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "txtbox2": {
+      "control": "input",
+      "no": "txtbox2",
+      "label": {
+        "t": "txtbox2"
+      },
+      "placeholder": "",
+      "extraction": "TextAsIs",
+      "value": "0"
+    },
+    "txtbox1": {
+      "control": "input",
+      "no": "txtbox1",
+      "label": {
+        "t": "txtbox1"
+      },
+      "placeholder": "",
+      "extraction": "TextAsIs",
+      "value": "0.95"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "tvarbox1"
+      },
+      {
+        "ref": "tvarbox2"
+      },
+      {
+        "ref": "label1"
+      },
+      {
+        "ref": "test1"
+      },
+      {
+        "ref": "test2"
+      },
+      {
+        "ref": "test3"
+      },
+      {
+        "ref": "txtbox2"
+      },
+      {
+        "ref": "txtbox1"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-tp",
+    "modal": "tTestPairedSamples"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}
