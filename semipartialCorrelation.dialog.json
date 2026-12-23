@@ -1,0 +1,94 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "semipartialCorrelation",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nlibrary(ppcor)\nlocal({\n#Removing the temporary object if it exists\nif (exists(\"BSkyTemp\", envir = .GlobalEnv))\n{ \n    rm(BSkyTemp, envir = .GlobalEnv)    \n}\n##Removing missing values\nBSkyTemp <<- na.omit({{dataset.name}}[,c({{selected.tvarbox1 | safe }},{{selected.tvarbox2 | safe}})])\n#Running the test\nBSkyResults <- BSkyPartialSemiCorrelations ( vars = c({{selected.tvarbox1 | safe }}), constants = c({{selected.tvarbox2 | safe}}), \n    type = \"partial\", method = {{selected.statistic | safe}}, data = \"BSkyTemp\")\n#Formatting the results\nBSkyFormat(BSkyResults, outputTableRenames = \"Results\")\n#Removing the R object after displaying the results\nif (exists(\"BSkyResults\"))\n{\n    rm(BSkyResults)\n}\n})\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "statistic": {
+      "control": "selectVar",
+      "no": "statistic",
+      "label": {
+        "t": "statistic"
+      },
+      "multiple": false,
+      "extraction": "NoPrefix|UseComma|Enclosed",
+      "options": [
+        "pearson",
+        "kendall",
+        "spearman"
+      ],
+      "default": "pearson"
+    },
+    "tvarbox1": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "tvarbox1"
+      },
+      "no": "tvarbox1",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "tvarbox2": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "tvarbox2"
+      },
+      "no": "tvarbox2",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "statistic"
+      },
+      {
+        "ref": "tvarbox1"
+      },
+      {
+        "ref": "tvarbox2"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-partial-correlation",
+    "modal": "semipartialCorrelation"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

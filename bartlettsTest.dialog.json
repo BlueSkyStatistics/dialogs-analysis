@@ -1,0 +1,76 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "bartlettsTest",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nBSky_Variance = by({{dataset.name}}[c('{{selected.tvarbox1 | safe}}')], list({{selected.tvarbox2 | safe}}),  stats::var, na.rm=TRUE)\nBSky_Bartlett_Test = bartlett.test({{selected.tvarbox1 | safe}} ~ interaction({{selected.tvarbox2 | safe}}), data={{dataset.name}})\nBSkyFormat(BSky_Variance, singleTableOutputHeader='Variance')\nBSkyFormat(BSky_Bartlett_Test )\n#remove(BSky_Variance)\n#remove(BSky_Bartlett_Test )\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "tvarbox1": {
+      "control": "dstVariable",
+      "label": {
+        "t": "tvarbox1"
+      },
+      "no": "tvarbox1",
+      "filter": "Numeric|Date|Logical|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "tvarbox2": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "tvarbox2"
+      },
+      "no": "tvarbox2",
+      "filter": "Numeric|Logical|Ordinal|Nominal|Scale",
+      "extraction": "Prefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "tvarbox1"
+      },
+      {
+        "ref": "tvarbox2"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-b",
+    "modal": "bartlettsTest"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

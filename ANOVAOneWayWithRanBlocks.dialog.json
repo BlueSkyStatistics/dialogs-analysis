@@ -1,0 +1,106 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "ANOVAOneWayWithRanBlocks",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nrequire(lme4)\nrequire(lmerTest)\nrequire(rcompanion)\nrequire(ggplot2)\nrequire(ggthemes)\nrequire(stringr)\nlibrary(multcomp)\nlocal({\n#Use Summarize to check if cell sizes are balanced\nBSkyFormat(FSA::Summarize({{selected.tvarbox1 | safe}} ~ {{selected.tvarbox2 | safe}} ,data={{dataset.name}},digits=3),singleTableOutputHeader=\"Summaries for fixed effect\")\n\n#Use Summarize with fixed and blocking variables\ntemp=\"FSA::Summarize({{selected.tvarbox1 | safe}} ~ {{selected.tvarbox2 | safe}}+{{selected.blockVar | safe}} ,data={{dataset.name}},digits=3)\"\ntemp =str_replace_all(temp,\"[+]\",\"*\")\nif (str_count(string=temp,pattern=\"[*]\") <=1)\n{\nresSummFixedandBlockvars =eval(parse(text =temp))\n#Use Summarize with fixed and blocking variables\nBSkyFormat(resSummFixedandBlockvars,singleTableOutputHeader=\"Summaries for fixed effect and blocking variables\")\n} else\n{\ncat(\"Summaries for fixed effect and blocking variables cannot be computed with a quantitative response {{selected.tvarbox1 | safe}}\")\n}\n\nvarDependent =c('{{selected.tvarbox1 | safe}}')\n#varFixed <-paste ({{selected.tvarbox2 | safe }}, sep='', collapse ='+')\nvarFixed <-c('{{selected.tvarbox2 | safe}}')\n\nvarRandom =c(\"{{selected.blockVar | safe}}\")\nvarRandom <-strsplit(varRandom,\"[+]\")[[1]]\n\nvarRandom <-paste(\"(1|\",varRandom, \")\",sep='',collapse ='+')\nmodel <-eval(parse(text =paste(\"lme4::lmer(\", varDependent , \"~\", varFixed, \"+\",varRandom, \",\",\"data =\",  \"{{dataset.name}}\", \")\", sep='', collapse='+')))\n\n#P-values for the fixed effects\nBSkyFormat( as.data.frame(anova(model)),singleTableOutputHeader=\"P-values for Fixed Efects\")\n\n#P values for the random effects\nBSkyFormat( as.data.frame(rand(model)),singleTableOutputHeader=\"P-values for Random Efects\")\n\n#p-value and pseudo R-squared for model\n#Creating the null model\nmodel.null <-eval(parse(text =paste(\"lme4::lmer(\", varDependent , \"~\", 1, \"+\",varRandom, \",\",\"data =\",  \"{{dataset.name}}\", \")\", sep='', collapse='+')))\nBSkyFormat( as.data.frame(anova(model, model.null)), singleTableOutputHeader=\"Deviance tables with the null model\")\n\nfitResults <-rcompanion::nagelkerke(model,model.null)\ncat(fitResults$Messages)\nBSkyFormat(fitResults$Number.of.observations,singleTableOutputHeader=\"Number of observations in model and null model\")\n\nBSkyFormat(fitResults$Likelihood.ratio.test,singleTableOutputHeader=\"Likelihood ratio test with p value\")\n\nBSkyFormat( fitResults$Pseudo.R.squared.for.model.vs.null,\n\tdecimalDigitsRounding =6,\n\tsingleTableOutputHeader=\"Nagelkerke pseudo R-squared measures\")\nif ({{selected.chk2 | safe}})\n{\n#pairwise comparisons\nmarginal = emmeans::lsmeans(model, ~ {{selected.tvarbox2 | safe}})\npairwiseComparisons <-graphics::pairs(marginal,adjust=\"tukey\")\nBSkyFormat(as.data.frame(pairwiseComparisons) , singleTableOutputHeader=\"Pairwise comparisons\")\n\n#Compact letter display of pairwise comparisons\n### Use lower-case letters for .group\ncldComparisons <-multcomp::cld(marginal, alpha = 0.05, Letters = letters,  \n            adjust = \"tukey\")\n\nBSkyFormat(as.data.frame(cldComparisons), singleTableOutputHeader=\"Compact letter display of pairwise comparisons\")\ncat(sprintf(\"%s\\n%s \\n%s \\n%s\",attr(cldComparisons,\"mesg\")[1],attr(cldComparisons,\"mesg\")[2],attr(cldComparisons,\"mesg\")[3],attr(cldComparisons,\"mesg\")[4]))\ncat(\"\\n\\n\")\nplot <- ggplot(cldComparisons,aes(x = {{selected.tvarbox2 | safe}},y = lsmean,label = .group)) +\n\tgeom_point(shape  = 15,size   = 4) +\n\t geom_errorbar(aes(ymin  =  lower.CL,ymax  =  upper.CL),width =  0.2,size  =  0.7) +\n\ttheme(axis.title   = element_text(face = \"bold\"),axis.text = element_text(face = \"bold\"),plot.caption = element_text(hjust = 0)) +\n\tgeom_text(nudge_x = c(0,0,0),nudge_y = c(120,120,120),color = \"black\") +\n\tggtitle(\"Least square means of the fixed effect (adjusted for means of other factors in model)\")+ {{selected.BSkyThemes | safe}}\n\n\tprint(plot)\n}\nif ({{selected.chk1 | safe}})\n{\n    #Histogram and plot of residuals\n    dataframeResiduals =data.frame(residuals=stats::residuals(model))\n    print(ggplot2::ggplot(dataframeResiduals, aes(x=stats::residuals(model)))+ geom_histogram( colour=\"black\", aes(y=..density..), bins=9)+ stat_function(fun=dnorm,color=\"red\",args=list(mean=mean(stats::residuals(model)), sd=sd(stats::residuals(model))))  + labs(x = \"Residuals\", title=\"Histogram plot of model residuals\") + {{selected.BSkyThemes | safe}})\n    #Plot residuals vs. fitted\n    plot(fitted(model), residuals(model),main =\"Residuals vs. Fitted\")\n}\n\n\n}\n)\n                "
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "response": {
+      "control": "dstVariable",
+      "label": {
+        "t": "tvarbox1"
+      },
+      "no": "tvarbox1",
+      "filter": "Numeric|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "required": true
+    },
+    "Fixed": {
+      "control": "dstVariable",
+      "label": {
+        "t": "tvarbox2"
+      },
+      "no": "tvarbox2",
+      "filter": "Numeric|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "required": true
+    },
+    "Block": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "blockVar"
+      },
+      "no": "blockVar",
+      "filter": "Numeric|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UsePlus",
+      "required": true
+    },
+    "chk1": {
+      "control": "checkbox",
+      "label": {
+        "t": "chk1"
+      },
+      "no": "chk1",
+      "extraction": "Boolean"
+    },
+    "Post_hoc": {
+      "control": "checkbox",
+      "label": {
+        "t": "Post_hoc"
+      },
+      "no": "chk2",
+      "newline": true,
+      "extraction": "Boolean"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "response"
+      },
+      {
+        "ref": "Fixed"
+      },
+      {
+        "ref": "Block"
+      },
+      {
+        "ref": "chk1"
+      },
+      {
+        "ref": "Post_hoc"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-anova_random_blocks",
+    "modal": "ANOVAOneWayWithRanBlocks"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

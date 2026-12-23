@@ -1,0 +1,307 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "distributionFit",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\n\nrequire(fitdistrplus)\n\ngofstat_format <<- function(dist_test_list = list(), fitname_list = c())\n{\n\tif(length(dist_test_list) > 0){\n\t\tgofstat_comp = gofstat(dist_test_list, fitnames = fitname_list)\n\t\tif(!is.null(gofstat_comp$ks)){\n\t\t\tgofstat_comp_stat = rbind(gofstat_comp$ks, gofstat_comp$cvm, gofstat_comp$ad)\n\t\t\trow.names(gofstat_comp_stat) = c(\"Kolmogorov-Smirnov\", \"Cramer-von Mises\", \"Anderson-Darling\")\n\t\t\tBSkyFormat(gofstat_comp_stat, outputTableRenames=\"Goodness-of-fit statistics\")\n\t\t}\n\t\tgofstat_comp_criterion = rbind(gofstat_comp$aic, gofstat_comp$bic)\n\t\trow.names(gofstat_comp_criterion) = c(\"Akaike's Information Criterion (AIC)\", \"Bayesian Information Criterion (BIC)\")\n\t\tBSkyFormat(gofstat_comp_criterion, outputTableRenames=\"Goodness-of-fit criteria\")\n\t\t\n\t\t#BSkyFormat(gofstat_comp, outputTableRenames=c(\"Goodness-of-fit: Details\"))\t\n\t}\n}\n\n\t\ndist_test_comp_list = list()\ndist_test_comp_legendtext = c()\nboost_niter = 600\n\nbSkyVarData = as.numeric({{dataset.name}}${{selected.variableSelcted | safe}})\nbSkyVarData = bSkyVarData[!is.na(bSkyVarData)]\n\n{{if(options.selected.normDistChk === 'TRUE')}} \n\tfitg_norm = NULL\n\t{{if(options.selected.method === \"mge\")}}\n\t\tsuppressWarnings(\n\t\t\tfitg_norm <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"norm\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tgof = '{{selected.gof | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{#else}}\n\t\tsuppressWarnings(\n\t\t\tfitg_norm <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"norm\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{/if}}\n\t\n\tif(!is.null(fitg_norm)) {\n\t\tdist_test_comp_list = c(dist_test_comp_list, list(fitg_norm))\n\t\tdist_test_comp_legendtext = c(dist_test_comp_legendtext, \"normal\")\n\t\t\n\t\tfilter_empty_rows = BSkyFormat2(fitg_norm)$tables[[1]]\n\t\tfilter_empty_rows = filter_empty_rows[filter_empty_rows[,2]!=\"\",]\n\t\t\n\t\ttmp_row = filter_empty_rows[2,]\n\t\tfilter_empty_rows[2,] = filter_empty_rows[3,]\n\t\tfilter_empty_rows[3,] = tmp_row\n\t\tfilter_empty_rows[2,1] = \"Std. Error\"\n\t\t\n\t\t\n\t\tBSkyFormat(filter_empty_rows, \n\t\t\t\t\t\toutputTableRenames = paste(\"Summary: normal distribution fit test for {{selected.variableSelcted | safe}}\"))\n\t\n\t\tgofstat_format(dist_test_list = fitg_norm, fitname_list = c(\"normal\"))\n\t}\n\t\n\tif(!is.null(fitg_norm)) {\n\t\tb1 = NULL\n\t\tb1 = suppressWarnings(bootdist(fitg_norm, niter= boost_niter))\n\t\tCIcdfplot(b1, CI.level= 95/100, CI.output = \"probability\", main = \"Probability plot (Empirical and Theoretical CDF with 95% CI) for {{selected.variableSelcted | safe}}\", xlab=\"{{selected.variableSelcted | safe}}\")\n\t}\n\t\n\tif(!is.null(fitg_norm)) {\n\t\tplot(fitg_norm, demp = TRUE)\n\t\tcdfcomp(fitg_norm, addlegend=TRUE)\n\t\tdenscomp(fitg_norm, addlegend=TRUE)\n\t\tppcomp(fitg_norm, addlegend=TRUE)\n\t\tqqcomp(fitg_norm, addlegend=TRUE)\n\t}\n{{/if}}\n\n{{if(options.selected.weibullDistChk === 'TRUE')}} \n\tfitg_weibull = NULL\n\t{{if(options.selected.method === \"mge\")}}\n\t\tsuppressWarnings(\n\t\t\tfitg_weibull <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"weibull\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tgof = '{{selected.gof | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{#else}}\n\t\tsuppressWarnings(\n\t\t\tfitg_weibull <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"weibull\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{/if}}\n\t\n\tif(!is.null(fitg_weibull)) {\n\t\tdist_test_comp_list = c(dist_test_comp_list, list(fitg_weibull))\n\t\tdist_test_comp_legendtext = c(dist_test_comp_legendtext, \"Weibull\")\n\t\t\n\t\tfilter_empty_rows = BSkyFormat2(fitg_weibull)$tables[[1]]\n\t\tfilter_empty_rows = filter_empty_rows[filter_empty_rows[,2]!=\"\",]\n\t\t\n\t\ttmp_row = filter_empty_rows[2,]\n\t\tfilter_empty_rows[2,] = filter_empty_rows[3,]\n\t\tfilter_empty_rows[3,] = tmp_row\n\t\tfilter_empty_rows[2,1] = \"Std. Error\"\n\t\t\n\t\tBSkyFormat(filter_empty_rows, \n\t\t\t\t\t\toutputTableRenames = paste(\"Summary: Weibull distribution fit test for {{selected.variableSelcted | safe}}\"))\n\t\t\n\t\tgofstat_format(dist_test_list = fitg_weibull, fitname_list = c(\"Weibull\"))\n\t}\n\t\t\n\tif(!is.null(fitg_weibull)) {\n\t\tb1 = NULL\n\t\tb1 = suppressWarnings(bootdist(fitg_weibull, niter= boost_niter))\n\t\tCIcdfplot(b1, CI.level= 95/100, CI.output = \"probability\", main = \"Probability plot (Empirical and Theoretical CDF with 95% CI) for {{selected.variableSelcted | safe}}\", xlab=\"{{selected.variableSelcted | safe}}\")\n\t}\n\t\t\n\tif(!is.null(fitg_weibull)) {\n\t\tplot(fitg_weibull, demp = TRUE)\n\t\tcdfcomp(fitg_weibull, addlegend=TRUE)\n\t\tdenscomp(fitg_weibull, addlegend=TRUE)\n\t\tppcomp(fitg_weibull, addlegend=TRUE)\n\t\tqqcomp(fitg_weibull, addlegend=TRUE)\n\t}\n{{/if}}\n\n{{if(options.selected.lnormDistChk === 'TRUE')}} \n\tfitg_lnorm = NULL\n\t{{if(options.selected.method === \"mge\")}}\n\t\tsuppressWarnings(\n\t\t\tfitg_lnorm <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"lnorm\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tgof = '{{selected.gof | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{#else}}\n\t\tsuppressWarnings(\n\t\t\tfitg_lnorm <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"lnorm\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{/if}}\n\t\n\tif(!is.null(fitg_lnorm)) {\n\t\tdist_test_comp_list = c(dist_test_comp_list, list(fitg_lnorm))\n\t\tdist_test_comp_legendtext = c(dist_test_comp_legendtext, \"lnorm\")\n\t\t\n\t\tfilter_empty_rows = BSkyFormat2(fitg_lnorm)$tables[[1]]\n\t\tfilter_empty_rows = filter_empty_rows[filter_empty_rows[,2]!=\"\",]\n\t\t\n\t\ttmp_row = filter_empty_rows[2,]\n\t\tfilter_empty_rows[2,] = filter_empty_rows[3,]\n\t\tfilter_empty_rows[3,] = tmp_row\n\t\tfilter_empty_rows[2,1] = \"Std. Error\"\n\t\t\n\t\tBSkyFormat(filter_empty_rows, \n\t\t\t\t\t\toutputTableRenames = paste(\"Summary: log normal distribution fit test for {{selected.variableSelcted | safe}}\"))\n\t\t\n\t\tgofstat_format(dist_test_list = fitg_lnorm, fitname_list = c(\"lnorm\"))\n\t}\n\t\t\n\tif(!is.null(fitg_lnorm)) {\n\t\tb1 = NULL\n\t\tb1 = suppressWarnings(bootdist(fitg_lnorm, niter= boost_niter))\n\t\tCIcdfplot(b1, CI.level= 95/100, CI.output = \"probability\", main = \"Probability plot (Empirical and Theoretical CDF with 95% CI) for {{selected.variableSelcted | safe}}\", xlab=\"{{selected.variableSelcted | safe}}\")\n\t}\n\t\n\tif(!is.null(fitg_lnorm)) {\n\t\tplot(fitg_lnorm, demp = TRUE)\n\t\tcdfcomp(fitg_lnorm, addlegend=TRUE)\n\t\tdenscomp(fitg_lnorm, addlegend=TRUE)\n\t\tppcomp(fitg_lnorm, addlegend=TRUE)\n\t\tqqcomp(fitg_lnorm, addlegend=TRUE)\n\t}\n{{/if}}\n\n{{if(options.selected.poissonDistChk === 'TRUE')}} \n\tfitg_poisson = NULL\n\t{{if(options.selected.method === \"mge\")}}\n\t\tsuppressWarnings(\n\t\t\tfitg_poisson <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"pois\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tgof = '{{selected.gof | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{#else}}\n\t\tsuppressWarnings(\n\t\t\tfitg_poisson <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"pois\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{/if}}\n\t\n\tif(!is.null(fitg_poisson)) {\n\t\tdist_test_comp_list = c(dist_test_comp_list, list(fitg_poisson))\n\t\tdist_test_comp_legendtext = c(dist_test_comp_legendtext, \"poisson\")\n\t\t\n\t\tfilter_empty_rows = BSkyFormat2(fitg_poisson)$tables[[1]]\n\t\tfilter_empty_rows = filter_empty_rows[filter_empty_rows[,2]!=\"\",]\n\t\t\n\t\ttmp_row = filter_empty_rows[2,]\n\t\tfilter_empty_rows[2,] = filter_empty_rows[3,]\n\t\tfilter_empty_rows[3,] = tmp_row\n\t\tfilter_empty_rows[2,1] = \"Std. Error\"\n\t\t\n\t\tBSkyFormat(filter_empty_rows, \n\t\t\t\t\t\toutputTableRenames = paste(\"Summary: poisson distribution fit test for {{selected.variableSelcted | safe}}\"))\n\t\t\n\t\tgofstat_format(dist_test_list = fitg_poisson, fitname_list = c(\"poisson\"))\n\t}\n\t\t\n\tif(!is.null(fitg_poisson)) {\n\t\tb1 = NULL\n\t\tb1 = suppressWarnings(bootdist(fitg_poisson, niter= boost_niter))\n\t\tCIcdfplot(b1, CI.level= 95/100, CI.output = \"probability\", main = \"Probability plot (Empirical and Theoretical CDF with 95% CI) for {{selected.variableSelcted | safe}}\", xlab=\"{{selected.variableSelcted | safe}}\")\n\t}\n\t\t\n\tif(!is.null(fitg_poisson)) {\n\t\tplot(fitg_poisson, demp = TRUE)\n\t\tcdfcomp(fitg_poisson, addlegend=TRUE)\n\t\tdenscomp(fitg_poisson, addlegend=TRUE)\n\t\tppcomp(fitg_poisson, addlegend=TRUE)\n\t\tqqcomp(fitg_poisson, addlegend=TRUE)\n\t}\n{{/if}}\n\n{{if(options.selected.expDistChk === 'TRUE')}} \n\tfitg_exp = NULL\n\t{{if(options.selected.method === \"mge\")}}\n\t\tsuppressWarnings(\n\t\t\tfitg_exp <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"exp\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tgof = '{{selected.gof | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{#else}}\n\t\tsuppressWarnings(\n\t\t\tfitg_exp <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"exp\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{/if}}\n\t\n\tif(!is.null(fitg_exp)) {\n\t\tdist_test_comp_list = c(dist_test_comp_list, list(fitg_exp))\n\t\tdist_test_comp_legendtext = c(dist_test_comp_legendtext, \"exponential\")\n\t\t\n\t\tfilter_empty_rows = BSkyFormat2(fitg_exp)$tables[[1]]\n\t\tfilter_empty_rows = filter_empty_rows[filter_empty_rows[,2]!=\"\",]\n\t\t\n\t\ttmp_row = filter_empty_rows[2,]\n\t\tfilter_empty_rows[2,] = filter_empty_rows[3,]\n\t\tfilter_empty_rows[3,] = tmp_row\n\t\tfilter_empty_rows[2,1] = \"Std. Error\"\n\t\t\n\t\tBSkyFormat(filter_empty_rows, \n\t\t\t\t\t\toutputTableRenames = paste(\"Summary: exponential distribution fit test for {{selected.variableSelcted | safe}}\"))\n\t\t\n\t\tgofstat_format(dist_test_list = fitg_exp, fitname_list = c(\"exponential\"))\n\t}\n\t\t\n\tif(!is.null(fitg_exp)) {\n\t\tb1 = NULL\n\t\tb1 = suppressWarnings(bootdist(fitg_exp, niter= boost_niter))\n\t\tCIcdfplot(b1, CI.level= 95/100, CI.output = \"probability\", main = \"Probability plot (Empirical and Theoretical CDF with 95% CI) for {{selected.variableSelcted | safe}}\", xlab=\"{{selected.variableSelcted | safe}}\")\n\t}\n\t\t\n\tif(!is.null(fitg_exp)) {\n\t\tplot(fitg_exp, demp = TRUE)\n\t\tcdfcomp(fitg_exp, addlegend=TRUE)\n\t\tdenscomp(fitg_exp, addlegend=TRUE)\n\t\tppcomp(fitg_exp, addlegend=TRUE)\n\t\tqqcomp(fitg_exp, addlegend=TRUE)\n\t}\n{{/if}}\n\n{{if(options.selected.gammaDistChk === 'TRUE')}} \n\tfitg_gamma = NULL\n\t{{if(options.selected.method === \"mge\")}}\n\t\tsuppressWarnings(\n\t\t\tfitg_gamma <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"gamma\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tgof = '{{selected.gof | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{#else}}\n\t\tsuppressWarnings(\n\t\t\tfitg_gamma <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"gamma\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{/if}}\n\t\n\tif(!is.null(fitg_gamma)) {\n\t\tdist_test_comp_list = c(dist_test_comp_list, list(fitg_gamma))\n\t\tdist_test_comp_legendtext = c(dist_test_comp_legendtext, \"gamma\")\n\t\t\n\t\tfilter_empty_rows = BSkyFormat2(fitg_gamma)$tables[[1]]\n\t\tfilter_empty_rows = filter_empty_rows[filter_empty_rows[,2]!=\"\",]\n\t\t\n\t\ttmp_row = filter_empty_rows[2,]\n\t\tfilter_empty_rows[2,] = filter_empty_rows[3,]\n\t\tfilter_empty_rows[3,] = tmp_row\n\t\tfilter_empty_rows[2,1] = \"Std. Error\"\n\t\t\n\t\tBSkyFormat(filter_empty_rows, \n\t\t\t\t\t\toutputTableRenames = paste(\"Summary: gamma distribution fit test for {{selected.variableSelcted | safe}}\"))\n\t\t\n\t\tgofstat_format(dist_test_list = fitg_gamma, fitname_list = c(\"gamma\"))\n\t}\n\t\n\tif(!is.null(fitg_gamma)) {\n\t\tb1 = NULL\n\t\tb1 = suppressWarnings(bootdist(fitg_gamma, niter= boost_niter))\n\t\tCIcdfplot(b1, CI.level= 95/100, CI.output = \"probability\", main = \"Probability plot (Empirical and Theoretical CDF with 95% CI) for {{selected.variableSelcted | safe}}\", xlab=\"{{selected.variableSelcted | safe}}\")\n\t}\n\t\t\n\tif(!is.null(fitg_gamma)) {\n\t\tplot(fitg_gamma, demp = TRUE)\n\t\tcdfcomp(fitg_gamma, addlegend=TRUE)\n\t\tdenscomp(fitg_gamma, addlegend=TRUE)\n\t\tppcomp(fitg_gamma, addlegend=TRUE)\n\t\tqqcomp(fitg_gamma, addlegend=TRUE)\n\t}\n{{/if}}\n\t\n{{if(options.selected.nbinomDistChk === 'TRUE')}} \n\tfitg_nbinom = NULL\n\t{{if(options.selected.method === \"mge\")}}\n\t\tsuppressWarnings(\n\t\t\tfitg_nbinom <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"nbinom\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tgof = '{{selected.gof | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{#else}}\n\t\tsuppressWarnings(\n\t\t\tfitg_nbinom <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"nbinom\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{/if}}\n\t\n\tif(!is.null(fitg_nbinom)) {\n\t\tdist_test_comp_list = c(dist_test_comp_list, list(fitg_nbinom))\n\t\tdist_test_comp_legendtext = c(dist_test_comp_legendtext, \"nbinom\")\n\t\t\n\t\tfilter_empty_rows = BSkyFormat2(fitg_nbinom)$tables[[1]]\n\t\tfilter_empty_rows = filter_empty_rows[filter_empty_rows[,2]!=\"\",]\n\t\t\n\t\ttmp_row = filter_empty_rows[2,]\n\t\tfilter_empty_rows[2,] = filter_empty_rows[3,]\n\t\tfilter_empty_rows[3,] = tmp_row\n\t\tfilter_empty_rows[2,1] = \"Std. Error\"\n\t\t\n\t\tBSkyFormat(filter_empty_rows, \n\t\t\t\t\t\toutputTableRenames = paste(\"Summary: negative binomial distribution fit test for {{selected.variableSelcted | safe}}\"))\n\t\t\n\t\tgofstat_format(dist_test_list = fitg_nbinom, fitname_list = c(\"nbinom\"))\n\t}\n\t\t\n\tif(!is.null(fitg_nbinom)) {\n\t\tb1 = NULL\n\t\tb1 = suppressWarnings(bootdist(fitg_nbinom, niter= boost_niter))\n\t\tCIcdfplot(b1, CI.level= 95/100, CI.output = \"probability\", main = \"Probability plot (Empirical and Theoretical CDF with 95% CI) for {{selected.variableSelcted | safe}}\", xlab=\"{{selected.variableSelcted | safe}}\")\n\t}\n\t\t\n\tif(!is.null(fitg_nbinom)) {\n\t\tplot(fitg_nbinom, demp = TRUE)\n\t\tcdfcomp(fitg_nbinom, addlegend=TRUE)\n\t\tdenscomp(fitg_nbinom, addlegend=TRUE)\n\t\tppcomp(fitg_nbinom, addlegend=TRUE)\n\t\tqqcomp(fitg_nbinom, addlegend=TRUE)\n\t}\n{{/if}}\n\t\n{{if(options.selected.geomDistChk === 'TRUE')}} \n\tfitg_geom = NULL\n\t{{if(options.selected.method === \"mge\")}}\n\t\tsuppressWarnings(\n\t\t\tfitg_geom <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"geom\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tgof = '{{selected.gof | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{#else}}\n\t\tsuppressWarnings(\n\t\t\tfitg_geom <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"geom\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{/if}}\n\t\n\tif(!is.null(fitg_geom)) {\n\t\tdist_test_comp_list = c(dist_test_comp_list, list(fitg_geom))\n\t\tdist_test_comp_legendtext = c(dist_test_comp_legendtext, \"geometric\")\n\t\t\n\t\tfilter_empty_rows = BSkyFormat2(fitg_geom)$tables[[1]]\n\t\tfilter_empty_rows = filter_empty_rows[filter_empty_rows[,2]!=\"\",]\n\t\t\n\t\ttmp_row = filter_empty_rows[2,]\n\t\tfilter_empty_rows[2,] = filter_empty_rows[3,]\n\t\tfilter_empty_rows[3,] = tmp_row\n\t\tfilter_empty_rows[2,1] = \"Std. Error\"\n\t\t\n\t\tBSkyFormat(filter_empty_rows, \n\t\t\t\t\t\toutputTableRenames = paste(\"Summary: geometric distribution fit test for {{selected.variableSelcted | safe}}\"))\n\t\t\n\t\tgofstat_format(dist_test_list = fitg_geom, fitname_list = c(\"geometric\"))\n\t}\n\t\t\n\tif(!is.null(fitg_geom)) {\n\t\tb1 = NULL\n\t\tb1 = suppressWarnings(bootdist(fitg_geom, niter= boost_niter))\n\t\tCIcdfplot(b1, CI.level= 95/100, CI.output = \"probability\", main = \"Probability plot (Empirical and Theoretical CDF with 95% CI) for {{selected.variableSelcted | safe}}\", xlab=\"{{selected.variableSelcted | safe}}\")\n\t}\n\t\t\n\tif(!is.null(fitg_geom)) {\n\t\tplot(fitg_geom, demp = TRUE)\n\t\tcdfcomp(fitg_geom, addlegend=TRUE)\n\t\tdenscomp(fitg_geom, addlegend=TRUE)\n\t\tppcomp(fitg_geom, addlegend=TRUE)\n\t\tqqcomp(fitg_geom, addlegend=TRUE)\n\t}\n{{/if}}\n\t\n{{if(options.selected.betaDistChk === 'TRUE')}} \n\tfitg_beta = NULL\n\t{{if(options.selected.method === \"mge\")}}\n\t\tsuppressWarnings(\n\t\t\tfitg_beta <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"beta\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tgof = '{{selected.gof | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{#else}}\n\t\tsuppressWarnings(\n\t\t\tfitg_beta <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"beta\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{/if}}\n\t\n\tif(!is.null(fitg_beta)) {\n\t\tdist_test_comp_list = c(dist_test_comp_list, list(fitg_beta))\n\t\tdist_test_comp_legendtext = c(dist_test_comp_legendtext, \"beta\")\n\t\t\n\t\tfilter_empty_rows = BSkyFormat2(fitg_beta)$tables[[1]]\n\t\tfilter_empty_rows = filter_empty_rows[filter_empty_rows[,2]!=\"\",]\n\t\t\n\t\ttmp_row = filter_empty_rows[2,]\n\t\tfilter_empty_rows[2,] = filter_empty_rows[3,]\n\t\tfilter_empty_rows[3,] = tmp_row\n\t\tfilter_empty_rows[2,1] = \"Std. Error\"\n\t\t\n\t\tBSkyFormat(filter_empty_rows, \n\t\t\t\t\t\toutputTableRenames = paste(\"Summary: beta distribution fit test for {{selected.variableSelcted | safe}}\"))\n\t\t\n\t\tgofstat_format(dist_test_list = fitg_beta, fitname_list = c(\"beta\"))\n\t}\n\t\t\n\tif(!is.null(fitg_beta)) {\n\t\tb1 = NULL\n\t\tb1 = suppressWarnings(bootdist(fitg_beta, niter= boost_niter))\n\t\tCIcdfplot(b1, CI.level= 95/100, CI.output = \"probability\", main = \"Probability plot (Empirical and Theoretical CDF with 95% CI) for {{selected.variableSelcted | safe}}\", xlab=\"{{selected.variableSelcted | safe}}\")\n\t}\n\t\t\n\tif(!is.null(fitg_beta)) {\n\t\tplot(fitg_beta, demp = TRUE)\n\t\tcdfcomp(fitg_beta, addlegend=TRUE)\n\t\tdenscomp(fitg_beta, addlegend=TRUE)\n\t\tppcomp(fitg_beta, addlegend=TRUE)\n\t\tqqcomp(fitg_beta, addlegend=TRUE)\n\t}\n{{/if}}\n\t\n{{if(options.selected.unifDistChk === 'TRUE')}} \n\tfitg_unif = NULL\n\t{{if(options.selected.method === \"mge\")}}\n\t\tsuppressWarnings(\n\t\t\tfitg_unif <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"unif\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tgof = '{{selected.gof | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{#else}}\n\t\tsuppressWarnings(\n\t\t\tfitg_unif <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"unif\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{/if}}\n\t\n\tif(!is.null(fitg_unif)) {\n\t\tdist_test_comp_list = c(dist_test_comp_list, list(fitg_unif))\n\t\tdist_test_comp_legendtext = c(dist_test_comp_legendtext, \"uniform\")\n\t\t\n\t\tfilter_empty_rows = BSkyFormat2(fitg_unif)$tables[[1]]\n\t\tfilter_empty_rows = filter_empty_rows[filter_empty_rows[,2]!=\"\",]\n\t\t\n\t\ttmp_row = filter_empty_rows[2,]\n\t\tfilter_empty_rows[2,] = filter_empty_rows[3,]\n\t\tfilter_empty_rows[3,] = tmp_row\n\t\tfilter_empty_rows[2,1] = \"Std. Error\"\n\t\t\n\t\tBSkyFormat(filter_empty_rows, \n\t\t\t\t\t\toutputTableRenames = paste(\"Summary: uniform distribution fit test for {{selected.variableSelcted | safe}}\"))\n\t\t\n\t\tgofstat_format(dist_test_list = fitg_unif, fitname_list = c(\"uniform\"))\n\t}\n\t\t\n\tif(!is.null(fitg_unif)) {\n\t\tb1 = NULL\n\t\tb1 = suppressWarnings(bootdist(fitg_unif, niter= boost_niter))\n\t\tCIcdfplot(b1, CI.level= 95/100, CI.output = \"probability\", main = \"Probability plot (Empirical and Theoretical CDF with 95% CI) for {{selected.variableSelcted | safe}}\", xlab=\"{{selected.variableSelcted | safe}}\")\n\t}\n\t\t\n\tif(!is.null(fitg_unif)) {\n\t\tplot(fitg_unif, demp = TRUE)\n\t\tcdfcomp(fitg_unif, addlegend=TRUE)\n\t\tdenscomp(fitg_unif, addlegend=TRUE)\n\t\tppcomp(fitg_unif, addlegend=TRUE)\n\t\tqqcomp(fitg_unif, addlegend=TRUE)\n\t}\n{{/if}}\n\t\n{{if(options.selected.logisDistChk === 'TRUE')}} \n\tfitg_logis = NULL\n\t{{if(options.selected.method === \"mge\")}}\n\t\tsuppressWarnings(\n\t\t\tfitg_logis <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"logis\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tgof = '{{selected.gof | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{#else}}\n\t\tsuppressWarnings(\n\t\t\tfitg_logis <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"logis\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{/if}}\n\t\n\tif(!is.null(fitg_logis)) {\n\t\tdist_test_comp_list = c(dist_test_comp_list, list(fitg_logis))\n\t\tdist_test_comp_legendtext = c(dist_test_comp_legendtext, \"logistic\")\n\t\t\n\t\tfilter_empty_rows = BSkyFormat2(fitg_logis)$tables[[1]]\n\t\tfilter_empty_rows = filter_empty_rows[filter_empty_rows[,2]!=\"\",]\n\t\t\n\t\ttmp_row = filter_empty_rows[2,]\n\t\tfilter_empty_rows[2,] = filter_empty_rows[3,]\n\t\tfilter_empty_rows[3,] = tmp_row\n\t\tfilter_empty_rows[2,1] = \"Std. Error\"\n\t\t\n\t\tBSkyFormat(filter_empty_rows, \n\t\t\t\t\t\toutputTableRenames = paste(\"Summary: logistic distribution fit test for {{selected.variableSelcted | safe}}\"))\n\t\t\n\t\tgofstat_format(dist_test_list = fitg_logis, fitname_list = c(\"logistic\"))\n\t}\n\t\t\n\tif(!is.null(fitg_logis)) {\n\t\tb1 = NULL\n\t\tb1 = suppressWarnings(bootdist(fitg_logis, niter= boost_niter))\n\t\tCIcdfplot(b1, CI.level= 95/100, CI.output = \"probability\", main = \"Probability plot (Empirical and Theoretical CDF with 95% CI) for {{selected.variableSelcted | safe}}\", xlab=\"{{selected.variableSelcted | safe}}\")\n\t}\n\t\t\n\tif(!is.null(fitg_logis)) {\n\t\tplot(fitg_logis, demp = TRUE)\n\t\tcdfcomp(fitg_logis, addlegend=TRUE)\n\t\tdenscomp(fitg_logis, addlegend=TRUE)\n\t\tppcomp(fitg_logis, addlegend=TRUE)\n\t\tqqcomp(fitg_logis, addlegend=TRUE)\n\t}\n{{/if}}\n\t\n{{if(options.selected.cauchyDistChk === 'TRUE')}} \n\tfitg_cauchy = NULL\n\t{{if(options.selected.method === \"mge\")}}\n\t\tsuppressWarnings(\n\t\t\tfitg_cauchy <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"cauchy\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tgof = '{{selected.gof | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{#else}}\n\t\tsuppressWarnings(\n\t\t\tfitg_cauchy <- fitdist(data = bSkyVarData, \n\t\t\t\t\t\t\tdistr = \"cauchy\",\n\t\t\t\t\t\t\tmethod = '{{selected.method | safe}}',\n\t\t\t\t\t\t\tkeepdata = TRUE\n\t\t\t\t\t\t\t)\n\t\t)\n\t{{/if}}\n\t\n\tif(!is.null(fitg_cauchy)) {\n\t\tdist_test_comp_list = c(dist_test_comp_list, list(fitg_cauchy))\n\t\tdist_test_comp_legendtext = c(dist_test_comp_legendtext, \"Cauchy\")\n\t\t\n\t\tfilter_empty_rows = BSkyFormat2(fitg_cauchy)$tables[[1]]\n\t\tfilter_empty_rows = filter_empty_rows[filter_empty_rows[,2]!=\"\",]\n\t\t\n\t\ttmp_row = filter_empty_rows[2,]\n\t\tfilter_empty_rows[2,] = filter_empty_rows[3,]\n\t\tfilter_empty_rows[3,] = tmp_row\n\t\tfilter_empty_rows[2,1] = \"Std. Error\"\n\t\t\n\t\tBSkyFormat(filter_empty_rows, \n\t\t\t\t\t\toutputTableRenames = paste(\"Summary: Cauchy distribution fit test for {{selected.variableSelcted | safe}}\"))\n\t\t\n\t\tgofstat_format(dist_test_list = fitg_cauchy, fitname_list = c(\"Cauchy\"))\n\t}\n\t\t\n\tif(!is.null(fitg_cauchy)) {\n\t\tb1 = NULL\n\t\tb1 = suppressWarnings(bootdist(fitg_cauchy, niter= boost_niter))\n\t\tCIcdfplot(b1, CI.level= 95/100, CI.output = \"probability\", main = \"Probability plot (Empirical and Theoretical CDF with 95% CI) for {{selected.variableSelcted | safe}}\", xlab=\"{{selected.variableSelcted | safe}}\")\n\t}\n\t\t\n\tif(!is.null(fitg_cauchy)) {\n\t\tplot(fitg_cauchy, demp = TRUE)\n\t\tcdfcomp(fitg_cauchy, addlegend=TRUE)\n\t\tdenscomp(fitg_cauchy, addlegend=TRUE)\n\t\tppcomp(fitg_cauchy, addlegend=TRUE)\n\t\tqqcomp(fitg_cauchy, addlegend=TRUE)\n\t}\n{{/if}}\n\nif(length(dist_test_comp_list) > 1){\n\tBSkyFormat(\"Comparison of the distribution fits\")\n\t\n\tgofstat_format(dist_test_list = dist_test_comp_list, fitname_list = dist_test_comp_legendtext)\n\t\n\tcdfcomp(dist_test_comp_list, legendtext=dist_test_comp_legendtext)\n\tdenscomp(dist_test_comp_list, legendtext=dist_test_comp_legendtext)\n\tqqcomp(dist_test_comp_list, legendtext=dist_test_comp_legendtext)\n\tppcomp(dist_test_comp_list, legendtext=dist_test_comp_legendtext)\n}\n\t\t\t\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move",
+      "scroll": true
+    },
+    "variableSelcted": {
+      "control": "dstVariable",
+      "label": {
+        "t": "variableSelcted"
+      },
+      "no": "variableSelcted",
+      "required": true,
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix",
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "label2": {
+      "control": "labelVar",
+      "label": {
+        "t": "label2"
+      },
+      "h": 6,
+      "style": "mb-2"
+    },
+    "cauchyDistChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "cauchyDistChk"
+      },
+      "no": "cauchyDistChk",
+      "style": "mb-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "newline": true
+    },
+    "logisDistChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "logisDistChk"
+      },
+      "no": "logisDistChk",
+      "style": "mb-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "newline": true
+    },
+    "unifDistChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "unifDistChk"
+      },
+      "no": "unifDistChk",
+      "style": "mb-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "newline": true
+    },
+    "betaDistChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "betaDistChk"
+      },
+      "no": "betaDistChk",
+      "style": "mb-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "newline": true
+    },
+    "geomDistChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "geomDistChk"
+      },
+      "no": "geomDistChk",
+      "style": "mb-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "newline": true
+    },
+    "nbinomDistChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "nbinomDistChk"
+      },
+      "no": "nbinomDistChk",
+      "style": "mb-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "newline": true
+    },
+    "gammaDistChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "gammaDistChk"
+      },
+      "no": "gammaDistChk",
+      "style": "mb-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "newline": true
+    },
+    "expDistChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "expDistChk"
+      },
+      "no": "expDistChk",
+      "style": "mb-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "newline": true
+    },
+    "poissonDistChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "poissonDistChk"
+      },
+      "no": "poissonDistChk",
+      "style": "mb-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "newline": true
+    },
+    "lnormDistChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "lnormDistChk"
+      },
+      "no": "lnormDistChk",
+      "style": "mb-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "newline": true
+    },
+    "weibullDistChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "weibullDistChk"
+      },
+      "no": "weibullDistChk",
+      "style": "mb-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "newline": true
+    },
+    "normDistChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "normDistChk"
+      },
+      "no": "normDistChk",
+      "style": "mb-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "newline": true
+    },
+    "method": {
+      "control": "selectVar",
+      "no": "method",
+      "label": {
+        "t": "method"
+      },
+      "multiple": false,
+      "extraction": "NoPrefix|UseComma",
+      "options": [
+        "mle",
+        "mme",
+        "mge",
+        "qme",
+        "mse"
+      ],
+      "default": "mle"
+    },
+    "gof": {
+      "control": "selectVar",
+      "no": "gof",
+      "label": {
+        "t": "gof"
+      },
+      "multiple": false,
+      "extraction": "NoPrefix|UseComma",
+      "options": [
+        "AD",
+        "KS",
+        "CvM",
+        "ADR",
+        "ADL",
+        "AD2",
+        "AD2R",
+        "AD2L"
+      ],
+      "default": "AD"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "variableSelcted"
+      },
+      {
+        "ref": "label2"
+      },
+      {
+        "ref": "normDistChk"
+      },
+      {
+        "ref": "weibullDistChk"
+      },
+      {
+        "ref": "lnormDistChk"
+      },
+      {
+        "ref": "poissonDistChk"
+      },
+      {
+        "ref": "expDistChk"
+      },
+      {
+        "ref": "gammaDistChk"
+      },
+      {
+        "ref": "nbinomDistChk"
+      },
+      {
+        "ref": "geomDistChk"
+      },
+      {
+        "ref": "betaDistChk"
+      },
+      {
+        "ref": "unifDistChk"
+      },
+      {
+        "ref": "logisDistChk"
+      },
+      {
+        "ref": "cauchyDistChk"
+      },
+      {
+        "ref": "method"
+      },
+      {
+        "ref": "gof"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-sixsigma",
+    "modal": "distributionFit"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

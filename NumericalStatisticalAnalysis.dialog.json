@@ -1,0 +1,225 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "NumericalStatisticalAnalysis",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nBSky_Dataset_Overview = data.frame(Dataset = c(\"{{dataset.name}}\"),Variables = length(names({{dataset.name}})),Observations = nrow({{dataset.name}}), stringsAsFactors = TRUE)\nBSky_Numerical_Statistics_Analysis = BSkySummaryStats(datasetColumnObjects = list({{selected.tvarbox1 | safe}}), groupByColumnObjects = list({{selected.tvarbox2 | safe}}), stats = c(min={{selected.min | safe}}, max={{selected.max | safe}}, mean={{selected.mean | safe}}, median={{selected.median | safe}}, sum={{selected.sum | safe}}, sd={{selected.sd | safe}}, stderror={{selected.stderror | safe}}, iqr={{selected.iqr | safe}}, quantiles={{selected.quantile | safe}}), quantilesProbs = c({{selected.probs | safe}}), additionalStats = c({{selected.addIsstatnames | safe}}), datasetName=\"{{dataset.name}}\" )\nBSkyFormat(BSky_Dataset_Overview, singleTableOutputHeader=c(\"Dataset Overview\"))\nBSkyFormat(BSky_Numerical_Statistics_Analysis, singleTableOutputHeader=c(\"Numerical Statistical Analysis by Variable\"))\n#remove(BSky_Dataset_Overview)\n#remove(BSky_Numerical_Statistics_Analysis )\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "tvarbox1": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "tvarbox1"
+      },
+      "no": "tvarbox1",
+      "filter": "String|Numeric|Date|Logical|Ordinal|Nominal|Scale",
+      "extraction": "CustomFormat",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "tvarbox2": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "tvarbox2"
+      },
+      "no": "tvarbox2",
+      "filter": "Numeric|Ordinal|Nominal",
+      "extraction": "CustomFormat",
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "label1": {
+      "control": "labelVar",
+      "label": {
+        "t": "label1"
+      },
+      "style": "mt-3",
+      "h": 5
+    },
+    "min": {
+      "control": "checkbox",
+      "label": {
+        "t": "min"
+      },
+      "newline": true,
+      "no": "min",
+      "extraction": "Boolean"
+    },
+    "max": {
+      "control": "checkbox",
+      "label": {
+        "t": "max"
+      },
+      "newline": true,
+      "no": "max",
+      "extraction": "Boolean"
+    },
+    "mean": {
+      "control": "checkbox",
+      "label": {
+        "t": "mean"
+      },
+      "newline": true,
+      "no": "mean",
+      "extraction": "Boolean"
+    },
+    "median": {
+      "control": "checkbox",
+      "label": {
+        "t": "median"
+      },
+      "newline": true,
+      "no": "median",
+      "extraction": "Boolean"
+    },
+    "sum": {
+      "control": "checkbox",
+      "label": {
+        "t": "sum"
+      },
+      "newline": true,
+      "no": "sum",
+      "extraction": "Boolean"
+    },
+    "sd": {
+      "control": "checkbox",
+      "label": {
+        "t": "sd"
+      },
+      "newline": true,
+      "no": "sd",
+      "extraction": "Boolean"
+    },
+    "stderror": {
+      "control": "checkbox",
+      "label": {
+        "t": "stderror"
+      },
+      "newline": true,
+      "no": "stderror",
+      "extraction": "Boolean"
+    },
+    "iqr": {
+      "control": "checkbox",
+      "label": {
+        "t": "iqr"
+      },
+      "newline": true,
+      "no": "iqr",
+      "extraction": "Boolean"
+    },
+    "quantiles": {
+      "control": "checkbox",
+      "label": {
+        "t": "quantiles"
+      },
+      "newline": true,
+      "no": "quantile",
+      "extraction": "Boolean"
+    },
+    "probs": {
+      "control": "input",
+      "no": "probs",
+      "label": {
+        "t": "probs"
+      },
+      "placeholder": "",
+      "ml": 4,
+      "extraction": "TextAsIs",
+      "allow_spaces": true,
+      "value": "0, 0.25, 0.5, 0.75, 1"
+    },
+    "addIsstatnames": {
+      "control": "input",
+      "no": "addIsstatnames",
+      "label": {
+        "t": "addIsstatnames"
+      },
+      "placeholder": "",
+      "extraction": "TextAsIs",
+      "allow_spaces": true,
+      "value": ""
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "tvarbox1"
+      },
+      {
+        "ref": "tvarbox2"
+      }
+    ],
+    "bottom": [
+      {
+        "ref": "label1"
+      },
+      {
+        "ref": "min"
+      },
+      {
+        "ref": "max"
+      },
+      {
+        "ref": "mean"
+      },
+      {
+        "ref": "median"
+      },
+      {
+        "ref": "sum"
+      },
+      {
+        "ref": "sd"
+      },
+      {
+        "ref": "stderror"
+      },
+      {
+        "ref": "iqr"
+      },
+      {
+        "ref": "quantiles"
+      },
+      {
+        "ref": "probs"
+      },
+      {
+        "ref": "addIsstatnames"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-sigma",
+    "modal": "NumericalStatisticalAnalysis"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

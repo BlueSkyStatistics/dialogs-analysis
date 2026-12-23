@@ -1,0 +1,166 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "principalComponentAnalysis",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\n#Runs the principal component analysis\nBSkyPCARes <-BSkyPrinCompAnalysis(vars=c({{selected.destination | safe}}), cor ={{selected.grp | safe}}, \n    componentsToRetain ={{selected.noOfComponents | safe}}, generateScreeplot={{selected.screeplot | safe}},\n    prefixForComponents =\"{{selected.variablePrefix | safe}}\",dataset=\"{{dataset.name}}\")\n#Displays the results in the output window\nBSkyFormat(BSkyPCARes)\n#biplot\nstats::biplot(BSkyPCA,ylab = \"Second component\", xlab = \"First component\",main = \"Biplot\")\n#Mahalanobis distance\nggplot2::ggplot() + geom_point(aes( x = stats::mahalanobis({{dataset.name}}[,c({{selected.destination | safe}})], \n    base::colMeans({{dataset.name}}[,c({{selected.destination | safe}})], na.rm=TRUE),\n    {{if (options.selected.grp ==\"TRUE\")}}stats::cor{{#else}}cov{{/if}}({{dataset.name}}[,c({{selected.destination | safe}})],use =\"pairwise.complete.obs\"),\n    inverted = FALSE), y = 1:nrow({{dataset.name}}))) + \n    xlab(\"Mahalanobis distances\") + \n    ylab(\"Observations\") +\n    ggtitle(\"Plotting Mahalanobis distance vs. observations\") + {{selected.BSkyThemes | safe}}\n\n{{if(options.selected.addToDataset ==\"TRUE\" && options.selected.variablePrefix != \"\" && options.selected.noOfComponents !=\"\" )}}\n##Score Plot\nggplot2::ggplot() + geom_point(aes( x = {{dataset.name}}${{selected.variablePrefix | safe}}1, \n    y = {{dataset.name}}${{selected.variablePrefix | safe}}2)) +\n    ylab(\"Second component\") + \n    xlab(\"First component\") +\n    ggtitle(\"Score plot\") + {{selected.BSkyThemes | safe}}\n\n{{/if}}\n#Refreshes the dataset in the output window\nBSkyLoadRefresh(\"{{dataset.name}}\",{{selected.addToDataset | safe}})\n            "
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "destination": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "destination"
+      },
+      "required": true,
+      "no": "destination",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed",
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "label1": {
+      "control": "labelVar",
+      "label": {
+        "t": "label1"
+      },
+      "h": 6
+    },
+    "rd1": {
+      "control": "radioButton",
+      "label": {
+        "t": "rd1"
+      },
+      "no": "grp",
+      "increment": "rd1",
+      "value": "TRUE",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "rd2": {
+      "control": "radioButton",
+      "label": {
+        "t": "rd2"
+      },
+      "no": "grp",
+      "increment": "rd2",
+      "value": "FALSE",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "screeplot_5": {
+      "control": "checkbox",
+      "label": {
+        "t": "screeplot"
+      },
+      "no": "screeplot",
+      "extraction": "Boolean"
+    },
+    "addToDataset": {
+      "control": "checkbox",
+      "label": {
+        "t": "addToDataset"
+      },
+      "no": "addToDataset",
+      "required": true,
+      "extraction": "boolean",
+      "dependant_objects": [
+        "variablePrefix",
+        "noOfComponents"
+      ]
+    },
+    "variablePrefix": {
+      "control": "input",
+      "no": "variablePrefix",
+      "label": {
+        "t": "variablePrefix"
+      },
+      "placeholder": "",
+      "extraction": "TextAsIs",
+      "type": "character",
+      "value": "",
+      "ml": 5
+    },
+    "noOfComponents": {
+      "control": "input",
+      "no": "noOfComponents",
+      "label": {
+        "t": "noOfComponents"
+      },
+      "placeholder": "",
+      "allow_spaces": true,
+      "extraction": "TextAsIs",
+      "type": "numeric",
+      "value": "",
+      "ml": 5
+    },
+    "screeplot": {
+      "control": "checkbox",
+      "label": {
+        "t": "screeplot"
+      },
+      "no": "screeplot",
+      "extraction": "Boolean"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "destination"
+      }
+    ],
+    "bottom": [
+      {
+        "ref": "label1"
+      },
+      {
+        "ref": "rd1"
+      },
+      {
+        "ref": "rd2"
+      },
+      {
+        "ref": "addToDataset"
+      },
+      {
+        "ref": "variablePrefix"
+      },
+      {
+        "ref": "noOfComponents"
+      },
+      {
+        "ref": "screeplot"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-pca",
+    "modal": "principalComponentAnalysis"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

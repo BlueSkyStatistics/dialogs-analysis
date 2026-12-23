@@ -1,0 +1,472 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "ANOVAOneWayTwoWay",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\n        ",
+    "snippet1": "\nrequire(emmeans);\nrequire(car);\nrequire(dplyr);\nrequire(ggplot2);\nrequire(multcomp);\nrequire(effectsize);\nrequire(DBI)\n#Generating summaries\nBSkyTemp <-{{dataset.name }} %>%\n\t group_by({{selected.dest | safe}}) %>%\ndplyr::summarise(n = dplyr::n(),mean = mean({{selected.target | safe}},na.rm = TRUE),median = median({{selected.target | safe}},na.rm = TRUE),min = min({{selected.target | safe}},na.rm = TRUE),max = max({{selected.target | safe}},na.rm = TRUE),sd = sd({{selected.target | safe}},na.rm = TRUE),variance = var({{selected.target | safe}},na.rm = TRUE))\nnames(BSkyTemp)[1] =\"{{selected.dest | safe}}\"\n#Setting contrasts\ncontrasts({{dataset.name }}${{selected.dest | safe}}) <- contr.sum\n#Creating the model\nBSkyFormula = {{selected.target | safe}}~{{selected.dest | safe}}\n\nBSkyMultiAnova =as.data.frame(summary({{selected.modelname | safe}} <-aov({{selected.target | safe}}~{{selected.dest | safe}},data ={{dataset.name }}))[[1]])\n#Adding Tukey grouping column to summaries (Minitab-style)\nBSkyTempEmmeans <- emmeans::emmeans({{selected.modelname | safe}}, ~{{selected.dest | safe}})\n#BSkyTempCLD <- as.data.frame(multcomp::cld(BSkyTempEmmeans, adjust = \"{{selected.adjust | safe}}\", Letters = LETTERS, reversed = TRUE))\nBSkyTempCLD <- as.data.frame(suppressMessages(multcomp::cld(BSkyTempEmmeans, adjust = \"{{selected.adjust | safe}}\", Letters = LETTERS, reversed = TRUE)))\nBSkyTempCLD$Grouping <- trimws(gsub(\" \", \"\", BSkyTempCLD$.group))\nBSkyTempCLD <- BSkyTempCLD[, c(\"{{selected.dest | safe}}\", \"Grouping\")]\nBSkyTemp <- BSkyTemp %>% dplyr::left_join(BSkyTempCLD, by = \"{{selected.dest | safe}}\") %>% dplyr::arrange(desc(mean))\nBSkyFormat( as.data.frame(BSkyTemp),singleTableOutputHeader = \"Summaries for {{selected.target | safe}} by factor variable {{selected.dest | safe}} \", perTableFooter = \"Means are significantly different when they do not share a letter\")\n#Creating the ANOVA table with type I/II/III sum of squares\nanovaTable =as.data.frame(car::Anova({{selected.modelname | safe}},type =\"{{selected.type | safe}}\"))\nBSkyFormat(BSkyMultiAnova,singleTableOutputHeader = \"ANOVA table with type III sum of squares for {{selected.target | safe}} by {{selected.dest | safe}}\")\n#Displaying estimated marginal means\nresultsEmmeans = list()\nresultsEmmeans<-emmeans::emmeans({{selected.modelname | safe}},~{{selected.dest | safe}})\n\n{{if (options.selected.EMMChk == \"TRUE\") }}\nBSkyFormat(data.frame(resultsEmmeans),singleTableOutputHeader =\"Estimated Marginal Means for {{selected.target | safe}} by {{selected.dest | safe}}\")\n{{/if}}\n\n{{if (options.selected.levene == \"TRUE\") }}\n#Levene's Test\nBSky_Levene_Test <-with({{dataset.name}},car::leveneTest({{selected.target | safe}},{{selected.dest | safe}}))\nBSkyFormat(as.data.frame(BSky_Levene_Test), singleTableOutputHeader = \"Levene's test for homogenity of variances (center=mean) for {{selected.target | safe}} against {{selected.dest | safe}}\")\n{{/if}}\n\n#Post-hoc tests\nresContrasts <-emmeans::contrast(resultsEmmeans,method = \"{{selected.combon | safe}}\",adjust = \"{{selected.adjust | safe}}\")\nresSummary <-summary(resContrasts)\n{{if (options.selected.posthocChk == \"TRUE\") }}\ncat(\"\\n\\n\")\ncat(attributes(resSummary)$mesg,sep = \"\\n\")\nbsky_resContrasts_df = t(t(as.data.frame(resContrasts)))\nrownames(bsky_resContrasts_df) <- NULL\nBSkyFormat(\n  bsky_resContrasts_df,\n  singleTableOutputHeader = \"Post-hoc tests for {{selected.target | safe}} by {{selected.dest | safe}} (using method = {{selected.combon | safe}})\"\n)\n{{/if}}\n\n{{if (options.selected.compactly == \"TRUE\") }}\n#Compare means compactly\nresultsContrasts = list()\nresultsContrasts <-multcomp::cld(resultsEmmeans,level = {{selected.alpha | safe}})\nBSkyFormat( as.data.frame(resultsContrasts),singleTableOutputHeader = \"Comparing means compactly for {{selected.target | safe}} by {{selected.dest | safe}} using {{selected.combon | safe}} comparison (p values adjusted using {{selected.adjust | safe}})\"){{/if}}\n{{if (options.selected.plot1 == \"TRUE\") }}\n#Plot all comparisons\nplot( contrast(resultsEmmeans,method = \"{{selected.combon | safe}}\", adjust = \"{{selected.adjust | safe}}\")) + geom_vline(xintercept = 0) + ggtitle (\"Plotting all comparisons pairwise for {{selected.target | safe}} by {{selected.dest | safe}}\"){{/if}}\n#Setting attributes to support scoring\nattr(.GlobalEnv${{selected.modelname | safe}},\"depvar\") = \"{{selected.target | safe}}\"\nattr(.GlobalEnv${{selected.modelname | safe}},\"indepvar\") = paste (\"'\", paste (base::all.vars(BSkyFormula[-2]), collapse=\"','\"), \"'\", sep=\"\")\nattr(.GlobalEnv${{selected.modelname | safe}},\"classDepVar\")= class({{dataset.name}}[, c(\"{{selected.target | safe}}\")])\nattr(.GlobalEnv${{selected.modelname | safe}},\"depVarSample\")= sample({{dataset.name}}[, c(\"{{selected.target | safe}}\")], size = 2, replace = TRUE)\n{{if (options.selected.residuals)}}\n#Saving residuals to the dataset\n{{dataset.name}}${{selected.prefixForSavedStatistics | safe}}residuals[stats::complete.cases({{dataset.name}} %>% dplyr::select({{selected.target | safe}}, {{selected.dest | safe}}))] <- base::round(stats::residuals({{selected.modelname | safe}}), digits =BSkyGetDecimalDigitSetting())\n{{/if}}\n{{if (options.selected.stuResiduals)}}\n#Saving standardized residuals to the dataset\n{{dataset.name}}${{selected.prefixForSavedStatistics | safe}}resStudentized[stats::complete.cases({{dataset.name}} %>% dplyr::select({{selected.target | safe}}, {{selected.dest | safe}}))] <- base::round(stats::rstudent({{selected.modelname | safe}}), digits =BSkyGetDecimalDigitSetting())\n{{/if}}\n{{if (options.selected.fittedVals)}}\n#Saving fitted values to the dataset\n{{dataset.name}}${{selected.prefixForSavedStatistics | safe}}fitted[stats::complete.cases({{dataset.name}} %>% dplyr::select({{selected.target | safe}}, {{selected.dest | safe}}))] <- base::round(stats::fitted({{selected.modelname | safe}}), digits =BSkyGetDecimalDigitSetting())\n{{/if}}\n{{if (options.selected.residuals || options.selected.stuResiduals || options.selected.fittedVals)}}\n#Refreshing the dataset to display saved values in the data grid\nBSkyLoadRefresh(\"{{dataset.name}}\")\n{{/if}}\n",
+    "snippet2": "\nrequire(emmeans);\nrequire(car);\nrequire(dplyr);\nrequire(ggplot2);\nrequire(multcomp);\nrequire(effectsize);\n#Generating summaries\nBSkyTemp <-{{dataset.name }} %>%\n\t group_by({{selected.dest | safe}}) %>%\n\t\n    dplyr::summarise(n = dplyr::n(),mean = mean({{selected.target | safe}},na.rm = TRUE),median = median({{selected.target | safe}},na.rm = TRUE),min = min({{selected.target | safe}},na.rm = TRUE),max = max({{selected.target | safe}},na.rm = TRUE),sd = sd({{selected.target | safe}},na.rm = TRUE),variance = var({{selected.target | safe}},na.rm = TRUE))\nnames(BSkyTemp)[1] =\"{{selected.dest | safe}}\"\n#Setting contrasts\ncontrasts({{dataset.name }}${{selected.dest | safe}}) <- contr.sum\n#Creating the model\nBSkyFormula = {{selected.target | safe}}~{{selected.dest | safe}}\n\nBSkyMultiAnova =as.data.frame(summary({{selected.modelname | safe}} <-aov({{selected.target | safe}}~{{selected.dest | safe}},data ={{dataset.name }}))[[1]])\n#Adding Tukey grouping column to summaries (Minitab-style)\nBSkyTempEmmeans <- emmeans::emmeans({{selected.modelname | safe}}, ~{{selected.dest | safe}})\nBSkyTempCLD <- as.data.frame(multcomp::cld(BSkyTempEmmeans, adjust = \"{{selected.adjust | safe}}\", Letters = LETTERS, reversed = TRUE))\nBSkyTempCLD$Grouping <- trimws(gsub(\" \", \"\", BSkyTempCLD$.group))\nBSkyTempCLD <- BSkyTempCLD[, c(\"{{selected.dest | safe}}\", \"Grouping\")]\nBSkyTemp <- BSkyTemp %>% dplyr::left_join(BSkyTempCLD, by = \"{{selected.dest | safe}}\") %>% dplyr::arrange(desc(mean))\nBSkyFormat( as.data.frame(BSkyTemp),singleTableOutputHeader = \"Summaries for {{selected.target | safe}} by factor variable {{selected.dest | safe}} \", perTableFooter = \"Means are significantly different when they do not share a letter\")\n{{if (options.selected.diag ==\"TRUE\") }}#Displaying diagnostic plots\nplot({{selected.modelname | safe}}){{/if}}\n#Creating the Anova table with type I/II/III sum of squares\nanovaTable =as.data.frame(car::Anova({{selected.modelname | safe}}, type =\"{{selected.type | safe}}\"))\nBSkyFormat(BSkyMultiAnova,singleTableOutputHeader = \"Anova table with type {{selected.type | safe}} sum of squares for {{selected.target | safe}} by {{selected.dest | safe}}\")\n#Displaying estimated marginal means\nresultsEmmeans = list()\nresultsEmmeans<-emmeans::emmeans({{selected.modelname | safe}},~{{selected.dest | safe}})\n\n{{if (options.selected.EMMChk == \"TRUE\") }}\nBSkyFormat(data.frame(resultsEmmeans),singleTableOutputHeader =\"Estimated Marginal Means for {{selected.target | safe}} by {{selected.dest | safe}}, CI=0.95\")\n{{/if}}\n\n{{if (options.selected.levene == \"TRUE\") }}\n#Levene's Test\nBSky_Levene_Test <-with({{dataset.name}},car::leveneTest({{selected.target | safe}},{{selected.dest | safe}}))\nBSkyFormat(as.data.frame(BSky_Levene_Test),singleTableOutputHeader = \"Levene's test for homogenity of variances (center=mean) for {{selected.target | safe}} against {{selected.dest | safe}}\")\n{{/if}}\n\n#Post-hoc tests\nresContrasts <-emmeans::contrast(resultsEmmeans,method = \"{{selected.combon | safe}}\",adjust = \"{{selected.adjust | safe}}\")\nresSummary <-summary(resContrasts)\n{{if (options.selected.posthocChk == \"TRUE\") }}\n#BSkyFormat(as.data.frame(resContrasts),singleTableOutputHeader = \"Post-hoc tests for {{selected.target | safe}} by {{selected.dest | safe}} (using method = {{selected.combon | safe}})\")\ncat(\"\\n\\n\")\ncat(attributes(resSummary)$mesg,sep = \"\\n\")\nbsky_resContrasts_df = t(t(as.data.frame(resContrasts)))\nrownames(bsky_resContrasts_df) <- NULL\nBSkyFormat(\n  bsky_resContrasts_df,\n  singleTableOutputHeader = \"Post-hoc tests for {{selected.target | safe}} by {{selected.dest | safe}} (using method = {{selected.combon | safe}})\"\n)\n{{/if}}\n\n{{if (options.selected.compactly == \"TRUE\") }}\n#Compare means compactly\nresultsContrasts = list()\nresultsContrasts <-multcomp::cld(resultsEmmeans,level = {{selected.alpha | safe}})\nBSkyFormat(data.frame(resultsContrasts),singleTableOutputHeader = \"Comparing means compactly for {{selected.target | safe}} by {{selected.dest | safe}} using {{selected.combon | safe}} comparison (p values adjusted using {{selected.adjust | safe}})\"){{/if}}\n{{if (options.selected.plot1 == \"TRUE\") }}\n#Plot all comparisons\nprint(plot( contrast(resultsEmmeans,method = \"{{selected.combon | safe}}\", adjust = \"{{selected.adjust | safe}}\")) + geom_vline(xintercept = 0) + ggtitle (\"Plotting all comparisons pairwise for {{selected.target | safe}} by {{selected.dest | safe}}\")){{/if}}\n#Setting attributes to support scoring\nattr(.GlobalEnv${{selected.modelname | safe}},\"depvar\") = \"{{selected.target | safe}}\"\nattr(.GlobalEnv${{selected.modelname | safe}},\"indepvar\") = paste (\"'\", paste (base::all.vars(BSkyFormula[-2]), collapse=\"','\"), \"'\", sep=\"\")\nattr(.GlobalEnv${{selected.modelname | safe}},\"classDepVar\")= class({{dataset.name}}[, c(\"{{selected.depvar | safe}}\")])\nattr(.GlobalEnv${{selected.modelname | safe}},\"depVarSample\")= sample({{dataset.name}}[, c(\"{{selected.depvar | safe}}\")], size = 2, replace = TRUE)\n",
+    "snippet3": "require(emmeans);\nrequire(car);\nrequire(dplyr);\nrequire(ggplot2);\nrequire(multcomp);\nrequire(effectsize);",
+    "snippet4": "\nBSkyTemp <-{{dataset.name }} %>%\n\tgroup_by({{selected.dest | safe}}) %>%\n\t\n    dplyr::summarise(n = dplyr::n(),mean = mean({{selected.target | safe}},na.rm = TRUE),median = median({{selected.target | safe}},na.rm = TRUE),min = min({{selected.target | safe}},na.rm = TRUE),max = max({{selected.target | safe}},na.rm = TRUE),sd = sd({{selected.target | safe}},na.rm = TRUE),variance = var({{selected.target | safe}},na.rm = TRUE))\nnames(BSkyTemp)[1] =\"{{selected.dest | safe}}\"\n#Adding Tukey grouping column to summaries (Minitab-style)\nBSkyTempAov <- aov({{selected.target | safe}} ~ {{selected.dest | safe}}, data = {{dataset.name }})\nBSkyTempEmmeans <- emmeans::emmeans(BSkyTempAov, ~{{selected.dest | safe}})\nBSkyTempCLD <- as.data.frame(multcomp::cld(BSkyTempEmmeans, adjust = \"{{selected.adjust | safe}}\", Letters = LETTERS, reversed = TRUE))\nBSkyTempCLD$Grouping <- trimws(gsub(\" \", \"\", BSkyTempCLD$.group))\nBSkyTempCLD <- BSkyTempCLD[, c(\"{{selected.dest | safe}}\", \"Grouping\")]\nBSkyTemp <- BSkyTemp %>% dplyr::left_join(BSkyTempCLD, by = \"{{selected.dest | safe}}\") %>% dplyr::arrange(desc(mean))\nBSkyFormat( as.data.frame(BSkyTemp),singleTableOutputHeader = \"Summaries for {{selected.target | safe}} by factor variable {{selected.dest | safe}} \", perTableFooter = \"Means are significantly different when they do not share a letter\")\n",
+    "snippet5": "\nBSkyTemp <-{{dataset.name }} %>%\n\t group_by({{selected.commaSepDest | safe}}) %>%\n\t\n    dplyr::summarise(n = dplyr::n(),mean = mean({{selected.target | safe}},na.rm = TRUE),median = median({{selected.target | safe}},na.rm = TRUE),min = min({{selected.target | safe}},na.rm = TRUE),max = max({{selected.target | safe}},na.rm = TRUE),sd = sd({{selected.target | safe}},na.rm = TRUE),variance = var({{selected.target | safe}},na.rm = TRUE))\nnames(BSkyTemp)[1] =\"{{selected.dest | safe}}\"\nBSkyFormat(as.data.frame(BSkyTemp),singleTableOutputHeader = \"Summaries for {{selected.target | safe}} by factor variables {{selected.commaSepDest | safe}}\")\n",
+    "snippet6": "\ncontrasts({{dataset.name }}${{selected.dest | safe}}) <- contr.sum",
+    "snippet7": "\nBSkyFormula = {{selected.target | safe}} ~ {{selected.dependentVars | safe}}\n\nBSkyMultiAnova =as.data.frame(summary({{selected.modelname | safe}} <- aov({{selected.target | safe}} ~ {{selected.dependentVars | safe}}, data ={{dataset.name }}))[[1]])\n#Creating the Anova table with type I/II/III sum of squares\nanovaTable =as.data.frame(car::Anova({{selected.modelname | safe}},type =\"{{selected.type | safe}}\"))\nBSkyFormat(BSkyMultiAnova,singleTableOutputHeader = \"Anova table with type {{selected.type | safe}} sum of squares for {{selected.target | safe}} by {{selected.dependentVars | safe}}\")\n#Setting attributes to support scoring\nattr(.GlobalEnv${{selected.modelname | safe}},\"depvar\") = \"{{selected.target | safe}}\"\nattr(.GlobalEnv${{selected.modelname | safe}},\"indepvar\") = paste (\"'\", paste (base::all.vars(BSkyFormula[-2]), collapse=\"','\"), \"'\", sep=\"\")\nattr(.GlobalEnv${{selected.modelname | safe}},\"classDepVar\")= class({{dataset.name}}[, c(\"{{selected.target | safe}}\")])\nattr(.GlobalEnv${{selected.modelname | safe}},\"depVarSample\")= sample({{dataset.name}}[, c(\"{{selected.target | safe}}\")], size = 2, replace = TRUE)\nif (exists(\"BSkyFormula\")) rm (BSkyFormula)\n{{if (options.selected.residuals)}}\n#Saving residuals to the dataset\n{{dataset.name}}${{selected.prefixForSavedStatistics | safe}}residuals[stats::complete.cases({{dataset.name}} %>% dplyr::select({{selected.target | safe}}, {{selected.commaSepDest | safe}}))] <- base::round(stats::residuals({{selected.modelname | safe}}), digits =BSkyGetDecimalDigitSetting())\n{{/if}}\n{{if (options.selected.stuResiduals)}}\n#Saving standardized residuals to the dataset\n{{dataset.name}}${{selected.prefixForSavedStatistics | safe}}resStudentized[stats::complete.cases({{dataset.name}} %>% dplyr::select({{selected.target | safe}}, {{selected.commaSepDest | safe}}))] <- base::round(stats::rstudent({{selected.modelname | safe}}), digits = BSkyGetDecimalDigitSetting())\n{{/if}}\n{{if (options.selected.fittedVals)}}\n#Saving fitted values to the dataset\n{{dataset.name}}${{selected.prefixForSavedStatistics | safe}}fitted[stats::complete.cases({{dataset.name}} %>% dplyr::select({{selected.target | safe}}, {{selected.commaSepDest | safe}}))] <- base::round(stats::fitted({{selected.modelname | safe}}), digits =BSkyGetDecimalDigitSetting())\n{{/if}}\n{{if (options.selected.residuals || options.selected.stuResiduals || options.selected.fittedVals)}}\n#Refreshing the dataset to display saved values in the data grid\nBSkyLoadRefresh(\"{{dataset.name}}\")\n{{/if}}\n",
+    "snippet8": "\nresEmmeans[[{{selected.counter |safe}}]] <- emmeans::emmeans({{selected.modelname | safe}},~{{selected.dest | safe}})\n\n{{if (options.selected.EMMChk == \"TRUE\") }}\nBSkyFormat(data.frame(resEmmeans[[{{selected.counter | safe}}]]),singleTableOutputHeader =\"Estimated Marginal Means for {{selected.target | safe}} by {{selected.dest | safe}}\")\n{{/if}}\n",
+    "snippet81": "\nresEmmeans[[{{selected.counter |safe}}]] <- emmeans::emmeans({{selected.modelname | safe}},~{{selected.dependentVars | safe}})\n\n{{if (options.selected.EMMChk == \"TRUE\") }}\nBSkyFormat(data.frame(resEmmeans[[{{selected.counter | safe}}]]),singleTableOutputHeader =\"Estimated Marginal Means for {{selected.target | safe}} by {{selected.dependentVars | safe}}\")\n{{/if}}\n",
+    "snippet9": "\n{{if (options.selected.levene == \"TRUE\") }}\nBSky_Levene_Test <- with({{dataset.name}}, car::leveneTest({{selected.target | safe}}, {{selected.dest | safe}}))\nBSkyFormat(as.data.frame(BSky_Levene_Test),singleTableOutputHeader = \"Levene's test for homogenity of variances (center=mean) for {{selected.target | safe}} against {{selected.dest | safe}}\"){{/if}}",
+    "snippet10": "\nresContrasts[[{{selected.counter |safe}}]] <- emmeans::contrast(resEmmeans[[{{selected.counter |safe}}]],method = \"{{selected.combon | safe}}\",adjust = \"{{selected.adjust | safe}}\")\nresSummary <- summary(resContrasts[[{{selected.counter |safe}}]])\n{{if (options.selected.posthocChk == \"TRUE\") }}\n#BSkyFormat(data.frame(resContrasts[[{{selected.counter |safe}}]]),singleTableOutputHeader = \"Post-hoc tests for {{selected.target | safe}} by {{selected.dest | safe}} (using method = {{selected.combon | safe}})\")\ncat(\"\\n\\n\")\ncat(attributes(resSummary)$mesg,sep = \"\\n\")\nbsky_resContrasts_df = t(t(data.frame(resContrasts[[{{selected.counter |safe}}]])))\nrownames(bsky_resContrasts_df) <- NULL\nBSkyFormat(\n  bsky_resContrasts_df,\n  singleTableOutputHeader = \"Post-hoc tests for {{selected.target | safe}} by {{selected.dest | safe}} (using method = {{selected.combon | safe}})\"\n)\n{{/if}}\n",
+    "snippet101": "\nresContrasts[[{{selected.counter |safe}}]] <- emmeans::contrast(resEmmeans[[{{selected.counter |safe}}]], method = \"{{selected.combon | safe}}\", adjust = \"{{selected.adjust | safe}}\")\nresSummary <- summary(resContrasts[[{{selected.counter |safe}}]])\ncat(\"\\n\\n\\n\")\ncat(attributes(resSummary)$mesg,sep = \"\\n\")\n\nBSkyFormat(data.frame(resContrasts[[{{selected.counter |safe}}]]), singleTableOutputHeader = \"Simple effects test for {{selected.target | safe}} by {{selected.dependentVars | safe}} (using method = {{selected.combon | safe}})\")\n",
+    "newsnippet101": "\n    #Simple effects test and descriptives\n    #Holding the 2st factor variable constant\n    simpleEffectsRes <- emmeans(aov({{selected.modelname | safe}}), pairwise ~ {{selected.firstFactor}} | {{selected.secondFactor}} )\n    simpleEffectsDes <- data.frame(simpleEffectsRes$emmeans)\n    base::row.names(simpleEffectsDes) <- NULL\n    BSkyFormat(simpleEffectsDes, singleTableOutputHeader = 'Descriptive Statistics for Simple Effects Tests')\n    simpleEffectsComp <- data.frame(simpleEffectsRes$contrasts)\n    base::row.names(simpleEffectsComp) <- NULL\n    BSkyFormat(simpleEffectsComp, singleTableOutputHeader = 'Comparisons for {{selected.firstFactor}} holding {{selected.secondFactor}} constant')\n    #Holding the 1st factor variable constant\n    simpleEffectsRes <- emmeans(aov({{selected.modelname | safe}}), pairwise ~ {{selected.secondFactor}} | {{selected.firstFactor}} )\n    simpleEffectsComp <- data.frame(simpleEffectsRes$contrasts)\n    base::row.names(simpleEffectsComp) <- NULL\n    BSkyFormat(simpleEffectsComp, singleTableOutputHeader = 'Comparisons for {{selected.secondFactor}} holding {{selected.firstFactor}} constant')\n",
+    "snippet11": "\nresultsContrasts[[{{selected.counter | safe}}]] <-multcomp::cld(resEmmeans[[{{selected.counter | safe}}]],level ={{selected.alpha | safe}})\nBSkyFormat( data.frame(resultsContrasts[[{{selected.counter | safe}}]]),singleTableOutputHeader = \"Comparing means compactly for {{selected.target | safe}} by {{selected.dest | safe}} using {{selected.combon | safe}} comparison (p values adjusted using {{selected.adjust | safe}})\")",
+    "snippet111": "\nresultsContrasts[[{{selected.counter | safe}}]] <-multcomp::cld(resEmmeans[[{{selected.counter | safe}}]],level ={{selected.alpha | safe}})\nBSkyFormat( data.frame(resultsContrasts[[{{selected.counter | safe}}]]),singleTableOutputHeader = \"Comparing means compactly for {{selected.target | safe}} by {{selected.dependentVars | safe}} using {{selected.combon | safe}} comparison (p values adjusted using {{selected.adjust | safe}})\")",
+    "snippet12": "\n{{if (options.selected.plot1 == \"TRUE\") }}\nprint(plot( contrast(resEmmeans[[{{selected.counter |safe}}]],method = \"{{selected.combon | safe}}\", adjust = \"{{selected.adjust | safe}}\")) + geom_vline(xintercept = 0) + ggtitle (\"Plotting all comparisons pairwise for {{selected.target | safe}} by {{selected.dest | safe}}\")){{/if}}",
+    "snippet13": "\n{{if (options.selected.plot2 == \"TRUE\") }}\nBSkyFormat(\"Interaction plot with Confidence Intervals\")\nprint(emmeans::lsmip({{selected.modelname | safe}}, {{selected.stringInteractionPlots | safe}}  ,CIs=TRUE)){{/if}}",
+    "snippet14": "\n{{if (options.selected.diag ==\"TRUE\") }}#Displaying diagnostic plots\nplot({{selected.modelname | safe}}, main = \"Diagnostic Plots\")\n{{/if}}\n{{if (options.selected.effectsizes == \"eta_squared\") }}BSkyEffectSizeResults <- eta_squared({{selected.modelname | safe}}, partial = FALSE, ci={{selected.confInterval | safe}}){{/if}}\n{{if (options.selected.effectsizes == \"partial_eta_squared\") }}BSkyEffectSizeResults <- eta_squared({{selected.modelname | safe}}, partial = TRUE, ci={{selected.confInterval | safe}}){{/if}}\n{{if (options.selected.effectsizes == \"omega_squared\") }}BSkyEffectSizeResults <- omega_squared({{selected.modelname | safe}}, ci={{selected.confInterval | safe}} ){{/if}}\n{{if (options.selected.effectsizes == \"epsilon_squared\") }}BSkyEffectSizeResults <- epsilon_squared({{selected.modelname | safe}}, ci={{selected.confInterval | safe}}){{/if}}\n{{if (options.selected.effectsizes == \"cohens_f\") }}BSkyEffectSizeResults <- cohens_f({{selected.modelname | safe}}, ci={{selected.confInterval | safe}}){{/if}}\n\nBSkyFormat( as.data.frame(BSkyEffectSizeResults), singleTableOutputHeader= \"Effect Size for ANOVA (Type {{selected.type | safe}}): {{selected.effectsizes | safe}}, CI={{selected.confInterval | safe}}\")\n#Removing temporary objects\nif (exists(\"BSkyFormula\")) rm (BSkyFormula)\nif (exists(\"BSkyMultiAnova\")) rm (BSkyMultiAnova)\nif (exists(\"anovaTable\")) rm (anovaTable)\nif (exists(\"resultsEmmeans\")) rm (resultsEmmeans)\nif (exists(\"BSky_Levene_Test\")) rm (BSky_Levene_Test)\nif (exists(\"resContrasts\")) rm (resContrasts)\nif (exists(\"resSummary\")) rm (resSummary)\nif (exists(\"resultsContrasts\")) rm (resultsContrasts)\nif (exists(\"BSkyTemp\")) rm (BSkyTemp)\nif (exists(\"BSkyTempCLD\")) rm (BSkyTempCLD)\nif (exists(\"BSkyTempEmmeans\")) rm (BSkyTempEmmeans)\nif (exists(\"BSkyTempAov\")) rm (BSkyTempAov)\nif (exists(\"resEmmeans\")) rm (resEmmeans)\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "modelname": {
+      "control": "input",
+      "no": "modelname",
+      "label": {
+        "t": "modelname"
+      },
+      "placeholder": "",
+      "required": true,
+      "type": "character",
+      "extraction": "TextAsIs",
+      "value": "MultiAnova",
+      "overwrite": "dataset"
+    },
+    "target": {
+      "control": "dstVariable",
+      "label": {
+        "t": "target"
+      },
+      "no": "target",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ target | safe}}"
+      ]
+    },
+    "dest": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "dest"
+      },
+      "no": "dest",
+      "filter": "Numeric|Logical|Ordinal|Nominal",
+      "extraction": "NoPrefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ dest | safe}}"
+      ]
+    },
+    "Interaction": {
+      "control": "checkbox",
+      "label": {
+        "t": "Interaction"
+      },
+      "no": "Interaction",
+      "bs_type": "valuebox",
+      "newline": true,
+      "extraction": "TextAsIs",
+      "true_value": "TRUE",
+      "false_value": "FALSE"
+    },
+    "EMMChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "EMMChk"
+      },
+      "no": "EMMChk",
+      "bs_type": "valuebox",
+      "newline": true,
+      "extraction": "TextAsIs",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "state": "checked"
+    },
+    "posthocChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "posthocChk"
+      },
+      "no": "posthocChk",
+      "bs_type": "valuebox",
+      "newline": true,
+      "extraction": "TextAsIs",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "state": "checked"
+    },
+    "type": {
+      "control": "comboBox",
+      "no": "type",
+      "label": {
+        "t": "type"
+      },
+      "multiple": false,
+      "extraction": "NoPrefix|UseComma",
+      "options": [
+        "III",
+        "II",
+        "I"
+      ],
+      "default": "III"
+    },
+    "levene": {
+      "control": "checkbox",
+      "label": {
+        "t": "levene"
+      },
+      "no": "levene",
+      "bs_type": "valuebox",
+      "newline": true,
+      "extraction": "TextAsIs",
+      "style": "mb-3",
+      "true_value": "TRUE",
+      "false_value": "FALSE"
+    },
+    "label1": {
+      "control": "labelVar",
+      "label": {
+        "t": "label1"
+      },
+      "h": 5
+    },
+    "combon": {
+      "control": "comboBox",
+      "no": "combon",
+      "label": {
+        "t": "combon"
+      },
+      "multiple": false,
+      "extraction": "NoPrefix|UseComma",
+      "options": [
+        "pairwise",
+        "revpairwise",
+        "poly",
+        "trt.vs.ctrl1",
+        "trt.vs.ctrlk",
+        "eff",
+        "def",
+        "consec",
+        "mean_chg"
+      ],
+      "default": "pairwise"
+    },
+    "adjust": {
+      "control": "comboBox",
+      "no": "adjust",
+      "label": {
+        "t": "adjust"
+      },
+      "multiple": false,
+      "extraction": "NoPrefix|UseComma",
+      "options": [
+        "holm",
+        "BY",
+        "bonferroni",
+        "fdr",
+        "hochberg",
+        "BH",
+        "hommel",
+        "none",
+        "mvt",
+        "scheffe",
+        "sidak",
+        "tukey"
+      ],
+      "default": "holm"
+    },
+    "compactly": {
+      "control": "checkbox",
+      "label": {
+        "t": "compactly"
+      },
+      "no": "compactly",
+      "bs_type": "valuebox",
+      "newline": true,
+      "extraction": "TextAsIs",
+      "true_value": "TRUE",
+      "false_value": "FALSE"
+    },
+    "alpha": {
+      "control": "advancedSlider",
+      "no": "alpha",
+      "label": {
+        "t": "alpha"
+      },
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "value": 0.05,
+      "style": "ms-1",
+      "extraction": "NoPrefix|UseComma"
+    },
+    "label2": {
+      "control": "labelVar",
+      "label": {
+        "t": "label2"
+      },
+      "h": 6
+    },
+    "diag": {
+      "control": "checkbox",
+      "label": {
+        "t": "diag"
+      },
+      "no": "diag",
+      "newline": true,
+      "bs_type": "valuebox",
+      "extraction": "TextAsIs",
+      "true_value": "TRUE",
+      "false_value": "FALSE"
+    },
+    "plot1": {
+      "control": "checkbox",
+      "label": {
+        "t": "plot1"
+      },
+      "no": "plot1",
+      "bs_type": "valuebox",
+      "newline": true,
+      "extraction": "TextAsIs",
+      "true_value": "TRUE",
+      "false_value": "FALSE"
+    },
+    "plot2": {
+      "control": "checkbox",
+      "label": {
+        "t": "plot2"
+      },
+      "no": "plot2",
+      "bs_type": "valuebox",
+      "extraction": "TextAsIs",
+      "newline": true,
+      "style": "mb-3",
+      "true_value": "TRUE",
+      "false_value": "FALSE"
+    },
+    "label3": {
+      "control": "labelVar",
+      "no": "label3",
+      "label": {
+        "t": "label3"
+      },
+      "style": "mt-0",
+      "h": 5
+    },
+    "confInterval": {
+      "control": "advancedSlider",
+      "no": "confInterval",
+      "label": {
+        "t": "confInterval"
+      },
+      "min": 0,
+      "max": 1,
+      "step": 0.001,
+      "value": 0.95,
+      "style": "ms-1",
+      "extraction": "NoPrefix|UseComma"
+    },
+    "showEffectSizes": {
+      "control": "checkbox",
+      "label": {
+        "t": "showEffectSizes"
+      },
+      "no": "showEffectSizes",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "newline": true,
+      "true_value": "TRUE",
+      "false_value": "FALSE"
+    },
+    "effectsizes": {
+      "control": "comboBox",
+      "no": "effectsizes",
+      "label": {
+        "t": "effectsizes"
+      },
+      "multiple": false,
+      "extraction": "NoPrefix|UseComma",
+      "options": [
+        "eta_squared",
+        "partial_eta_squared",
+        "omega_squared",
+        "epsilon_squared",
+        "cohens_f"
+      ],
+      "default": "partial_eta_squared"
+    },
+    "labelSaveResiduals": {
+      "control": "labelVar",
+      "no": "labelSaveResiduals",
+      "style": "mt-3",
+      "label": {
+        "t": "labelSaveResiduals"
+      },
+      "h": 5
+    },
+    "residuals": {
+      "control": "checkbox",
+      "label": {
+        "t": "residuals"
+      },
+      "no": "residuals",
+      "extraction": "Boolean"
+    },
+    "stuResiduals": {
+      "control": "checkbox",
+      "label": {
+        "t": "stuResiduals"
+      },
+      "no": "stuResiduals",
+      "extraction": "Boolean"
+    },
+    "fittedVals": {
+      "control": "checkbox",
+      "label": {
+        "t": "fittedVals"
+      },
+      "no": "fittedVals",
+      "extraction": "Boolean"
+    },
+    "prefixForSavedStatistics": {
+      "control": "input",
+      "no": "prefixForSavedStatistics",
+      "label": {
+        "t": "prefixForSavedStatistics"
+      },
+      "placeholder": "",
+      "type": "character",
+      "enforceRobjectRules": false,
+      "extraction": "TextAsIs",
+      "value": "",
+      "allowSpacesNew": false
+    },
+    "Heatmap_options": {
+      "control": "optionsVar",
+      "no": "Heatmap_options",
+      "name": {
+        "t": "options"
+      },
+      "content": [
+        {
+          "ref": "Interaction"
+        },
+        {
+          "ref": "type"
+        },
+        {
+          "ref": "levene"
+        },
+        {
+          "ref": "label1"
+        },
+        {
+          "ref": "combon"
+        },
+        {
+          "ref": "adjust"
+        },
+        {
+          "ref": "compactly"
+        },
+        {
+          "ref": "alpha"
+        },
+        {
+          "ref": "diag"
+        },
+        {
+          "ref": "plot1"
+        },
+        {
+          "ref": "plot2"
+        },
+        {
+          "ref": "label3"
+        },
+        {
+          "ref": "confInterval"
+        },
+        {
+          "ref": "effectsizes"
+        },
+        {
+          "ref": "labelSaveResiduals"
+        },
+        {
+          "ref": "residuals"
+        },
+        {
+          "ref": "stuResiduals"
+        },
+        {
+          "ref": "fittedVals"
+        },
+        {
+          "ref": "prefixForSavedStatistics"
+        }
+      ]
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "modelname"
+      },
+      {
+        "ref": "target"
+      },
+      {
+        "ref": "dest"
+      },
+      {
+        "ref": "EMMChk"
+      },
+      {
+        "ref": "posthocChk"
+      }
+    ],
+    "bottom": [
+      {
+        "ref": "Heatmap_options"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-variance",
+    "modal": "ANOVAOneWayTwoWay"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  },
+  "handlers": "./ANOVAOneWayTwoWay.handlers.js"
+}

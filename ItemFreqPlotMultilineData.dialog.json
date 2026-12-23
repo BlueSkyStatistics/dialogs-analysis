@@ -1,0 +1,161 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "ItemFreqPlotMultilineData",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nlibrary(arules);\nlocal(\n{\n    T1 <- BSkyReadTransactions(datasetname = '{{dataset.name}}', format = 'single',  cols = c('{{selected.idcolname | safe}}','{{selected.itemcolname | safe}}'))\n    \n    # Item Frequency Plot\n    itemFrequencyPlot(T1, topN = {{selected.topN | safe}}, type = \"{{selected.typegrp | safe}}\", horiz = {{selected.horizcheck | safe}})\n}\n)                \n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "label": {
+        "t": "src"
+      },
+      "no": "src",
+      "action": "move"
+    },
+    "idcolname": {
+      "control": "dstVariable",
+      "label": {
+        "t": "idcolname"
+      },
+      "no": "idcolname",
+      "filter": "String|Numeric|Date|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "itemcolname": {
+      "control": "dstVariable",
+      "label": {
+        "t": "itemcolname"
+      },
+      "no": "itemcolname",
+      "filter": "String|Numeric|Date|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "plotOpts": {
+      "control": "labelVar",
+      "label": {
+        "t": "plotOpts"
+      },
+      "no": "plotOpts",
+      "style": "mt-2",
+      "h": 5
+    },
+    "topN": {
+      "control": "inputSpinner",
+      "no": "topN",
+      "label": {
+        "t": "topN"
+      },
+      "min": 0,
+      "max": 9999999,
+      "step": 0.1,
+      "value": 20,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "horizcheck": {
+      "control": "checkbox",
+      "label": {
+        "t": "horizcheck"
+      },
+      "newline": true,
+      "no": "horizcheck",
+      "extraction": "Boolean"
+    },
+    "freqtype": {
+      "control": "labelVar",
+      "label": {
+        "t": "freqtype"
+      },
+      "no": "freqtype",
+      "style": "mt-2",
+      "h": 5
+    },
+    "rd1": {
+      "control": "radioButton",
+      "label": {
+        "t": "relative"
+      },
+      "no": "typegrp",
+      "increment": "rd1",
+      "value": "relative",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "rd2": {
+      "control": "radioButton",
+      "label": {
+        "t": "absolute"
+      },
+      "no": "typegrp",
+      "increment": "rd2",
+      "value": "absolute",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "idcolname"
+      },
+      {
+        "ref": "itemcolname"
+      }
+    ],
+    "bottom": [
+      {
+        "ref": "plotOpts"
+      },
+      {
+        "ref": "topN"
+      },
+      {
+        "ref": "horizcheck"
+      },
+      {
+        "ref": "freqtype"
+      },
+      {
+        "ref": "rd1"
+      },
+      {
+        "ref": "rd2"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-line-dot-chart",
+    "modal": "ItemFreqPlotMultilineData"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

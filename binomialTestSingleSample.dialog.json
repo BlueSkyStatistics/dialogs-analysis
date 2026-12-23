@@ -1,0 +1,139 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "binomialTestSingleSample",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\n{{selected.tvarbox1 | safe}}_success_failure_count = xtabs(~{{selected.tvarbox1 | safe}} , data= {{dataset.name}})\nBSkyFormat({{selected.tvarbox1 | safe}}_success_failure_count,singleTableOutputHeader=\"Counts\")\nif ( dim({{selected.tvarbox1 | safe}}_success_failure_count) ==2)\n{\nBSky_Single_Sample_Exact_Binom_Proportion_Test = binom.test({{selected.tvarbox1 | safe}}_success_failure_count, alternative='{{selected.gpbox2 | safe}}', p={{selected.txtbox2 | safe}}, conf.level={{selected.txtbox1 | safe}})\nBSkyFormat(BSky_Single_Sample_Exact_Binom_Proportion_Test)\n} else if (dim({{selected.tvarbox1 | safe}}_success_failure_count) > 2)\n{\ncat(\"ERROR: The target variable has more than 2 unique values\")\n} else  if (dim({{selected.tvarbox1 | safe}}_success_failure_count) == 1)\n{\ncat(\"ERROR: The target variable has a single unique value\")\n}\n#remove(BSky_Factor_Variable_Count_Table)\n#remove(BSky_Single_Sample_Exact_Binom_Proportion_Test)\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "tvarbox1": {
+      "control": "dstVariable",
+      "label": {
+        "t": "tvarbox1"
+      },
+      "no": "tvarbox1",
+      "filter": "Numeric|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "required": true
+    },
+    "label1": {
+      "control": "labelVar",
+      "label": {
+        "t": "label1"
+      },
+      "h": 6
+    },
+    "test1": {
+      "control": "radioButton",
+      "label": {
+        "t": "test1"
+      },
+      "no": "gpbox2",
+      "increment": "twosided",
+      "value": "two.sided",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "test2": {
+      "control": "radioButton",
+      "label": {
+        "t": "test2"
+      },
+      "no": "gpbox2",
+      "increment": "greater",
+      "value": "greater",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "test3": {
+      "control": "radioButton",
+      "label": {
+        "t": "test3"
+      },
+      "no": "gpbox2",
+      "increment": "less",
+      "value": "less",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "txtbox1": {
+      "control": "inputSpinner",
+      "no": "txtbox1",
+      "label": {
+        "t": "txtbox1"
+      },
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "value": 0.95,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "txtbox2": {
+      "control": "inputSpinner",
+      "no": "txtbox2",
+      "label": {
+        "t": "txtbox2"
+      },
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "value": 0.5,
+      "extraction": "NoPrefix|UseComma"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "tvarbox1"
+      },
+      {
+        "ref": "label1"
+      },
+      {
+        "ref": "test1"
+      },
+      {
+        "ref": "test2"
+      },
+      {
+        "ref": "test3"
+      },
+      {
+        "ref": "txtbox1"
+      },
+      {
+        "ref": "txtbox2"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-b1",
+    "modal": "binomialTestSingleSample"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

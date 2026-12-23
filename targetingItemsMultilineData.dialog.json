@@ -1,0 +1,590 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "targetingItemsMultilineData",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nlibrary(arules);\nlibrary(arulesViz);\nlocal(\n{\n    \n    T1 <- BSkyReadTransactions(datasetname = '{{dataset.name}}', format = 'single',  cols = c('{{selected.idcolname | safe}}', '{{selected.itemcolname | safe}}'))\n    \n    ## apriori with targeting\n    {{selected.rulesobj | safe}} <<- arules::apriori(T1, parameter = list(supp = {{selected.support | safe}}, conf = {{selected.confidence | safe}}, minlen = {{selected.minlen | safe}}, maxlen = {{selected.maxlen | safe}}), appearance = list({{selected.lhsstr | safe}} {{selected.rhsstr | safe}} {{selected.bothstr | safe}} {{selected.nonestr | safe}} default = '{{selected.defgrp | safe}}'  ) )\n    \n    ## Sorting\n    \n    sortby = c('{{selected.sortgrp | safe}}')\n    \n    {{selected.rulesobj | safe}}  <<- arules::sort( {{selected.rulesobj | safe}}, decreasing = {{selected.ordergrp | safe}}, by = c('{{selected.sortgrp | safe}}') )\n    sortby = c('{{selected.sortgrp | safe}}')\n    recs = length({{selected.rulesobj | safe}})\n    if(recs == 0)\n    {\n        print(\"ERROR: There are no Rules to Display that match the support, lift and confidence criteria selected.\")\n        return()\n    }\n    \n    if({{selected.prunerules | safe}})\n    {\n        #list redundant rules, we display all redundant rules\n        rules.redundant <- {{selected.rulesobj | safe}}[is.redundant({{selected.rulesobj | safe}})]\n        recs = length(rules.redundant)\n        if(recs == 0)\n        {\n            print(\"ERROR: There are no Redundant Rules to Display, rerun the analysis with prune rules unchecked\")\n            return()\n        }\n        else\n        {\n            fromidx = 1\n            toidx = min( {{selected.rulecount | safe}}, recs)\n            if({{selected.gpbox2 | safe}})\n            {\n                fromidx = min( recs - 1, {{selected.from | safe}})\n                toidx = min( recs, {{selected.to | safe}})\n            }\n        \n            displayObject <- BSkyDisplayRules(rulesObject = rules.redundant, 1, toidx)\n            BSkyFormat(obj = displayObject, singleTableOutputHeader = sprintf(\"All Redundant rules (from rule number %s to %s of %s rules sorted by %s)\", 1, toidx, recs, sortby))\n        \n            ## remove redundant rules and display pruned rules\n            {{selected.rulesobj | safe}} <- {{selected.rulesobj | safe}}[!is.redundant({{selected.rulesobj | safe}})]\n        \n            fromidx = 1\n            recs = length({{selected.rulesobj | safe}})\n            toidx = min( {{selected.rulecount | safe}}, recs)\n            if({{selected.gpbox2 | safe}})\n            {\n                fromidx = min( recs - 1, {{selected.from | safe}})\n                toidx = min( recs, {{selected.to | safe}})\n            }\n            cat(\"\n\n Summary of Rule Statistics \n\")\n            print(summary({{selected.rulesobj | safe}}))\n            displayObject <- BSkyDisplayRules(rulesObject = {{selected.rulesobj | safe}}, fromidx, toidx)\n            BSkyFormat(obj = displayObject, singleTableOutputHeader = sprintf(\"All Pruned Rules (from rule number %s to %s of %s rules sorted by %s)\", fromidx, toidx, recs, sortby))\n        \n            if({{selected.graphs | safe}})\n            {\n                plot({{selected.rulesobj | safe}})\n                plot({{selected.rulesobj | safe}}, method = \"grouped\")\n                plot({{selected.rulesobj | safe}}, method = \"graph\")\n                #plot({{selected.rulesobj | safe}}, method = \"paracoord\", control = list(reorder = TRUE))\n            }\n    \n        }\n    }\n    else\n    {\n        recs = length({{selected.rulesobj | safe}})\n    \n        if(recs == 0)\n        {\n            print(\"ERROR: There are no Rules to Display that match the support, lift and confidence criteria selected.\")\n            return()\n        }\n    \n        fromidx = 1\n        toidx = min( {{selected.rulecount | safe}}, recs)\n        if({{selected.gpbox2 | safe}})\n        {\n            fromidx = min( recs - 1, {{selected.from | safe}})\n            toidx = min( recs, {{selected.to | safe}})\n        }\n        cat(\"\n\n Summary of Rule Statistics \n\")\n        print(summary({{selected.rulesobj | safe}}))\n        displayObject <- BSkyDisplayRules(rulesObject = {{selected.rulesobj | safe}}, fromidx, toidx)\n        BSkyFormat(displayObject, singleTableOutputHeader = sprintf(\"All Unpruned Rules (from rule number %s to %s of %s rules sorted by %s)\", fromidx, toidx, recs, sortby))\n        if({{selected.graphs | safe}})\n        {\n            plot({{selected.rulesobj | safe}})\n            plot({{selected.rulesobj | safe}}, method = \"grouped\")\n            plot({{selected.rulesobj | safe}}, method = \"graph\")\n            #plot({{selected.rulesobj | safe}}, method = \"paracoord\", control = list(reorder = TRUE))\n        }\n    \n    }\n    \n}\n)            \n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "label": {
+        "t": "src"
+      },
+      "no": "src",
+      "action": "move"
+    },
+    "idcolname": {
+      "control": "dstVariable",
+      "label": {
+        "t": "idcolname"
+      },
+      "no": "idcolname",
+      "filter": "String|Numeric|Date|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "itemcolname": {
+      "control": "dstVariable",
+      "label": {
+        "t": "itemcolname"
+      },
+      "no": "itemcolname",
+      "filter": "String|Numeric|Date|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "prunerules": {
+      "control": "checkbox",
+      "label": {
+        "t": "prunerules"
+      },
+      "newline": true,
+      "no": "prunerules",
+      "state": "checked",
+      "extraction": "Boolean"
+    },
+    "graphs": {
+      "control": "checkbox",
+      "label": {
+        "t": "graphs"
+      },
+      "newline": true,
+      "no": "graphs",
+      "extraction": "Boolean"
+    },
+    "label1": {
+      "control": "labelVar",
+      "label": {
+        "t": "label1"
+      },
+      "no": "label1",
+      "style": "mt-2",
+      "h": 5
+    },
+    "rulesobj": {
+      "control": "input",
+      "no": "rulesobj",
+      "label": {
+        "t": "rulesobj"
+      },
+      "value": "Rules5",
+      "extraction": "TextAsIs",
+      "required": true,
+      "type": "character",
+      "overwrite": "variable"
+    },
+    "rulesobjhint": {
+      "control": "labelVar",
+      "label": {
+        "t": "rulesobjhint"
+      },
+      "no": "rulesobjhint",
+      "style": "mt-2",
+      "h": 6
+    },
+    "support": {
+      "control": "inputSpinner",
+      "no": "support",
+      "label": {
+        "t": "support"
+      },
+      "min": 0,
+      "max": 9999999,
+      "step": 0.01,
+      "value": 0.1,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "supphint": {
+      "control": "labelVar",
+      "label": {
+        "t": "supphint"
+      },
+      "no": "supphint",
+      "style": "mt-2",
+      "h": 6
+    },
+    "confidence": {
+      "control": "inputSpinner",
+      "no": "confidence",
+      "label": {
+        "t": "confidence"
+      },
+      "min": 0,
+      "max": 9999999,
+      "step": 0.01,
+      "value": 0.8,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "confhint": {
+      "control": "labelVar",
+      "label": {
+        "t": "confhint"
+      },
+      "no": "confhint",
+      "style": "mt-2",
+      "h": 6
+    },
+    "label2": {
+      "control": "labelVar",
+      "label": {
+        "t": "label2"
+      },
+      "no": "label2",
+      "style": "mt-2",
+      "h": 5
+    },
+    "label3": {
+      "control": "labelVar",
+      "label": {
+        "t": "label3"
+      },
+      "no": "label3",
+      "style": "mt-2",
+      "h": 5
+    },
+    "lhs": {
+      "control": "input",
+      "no": "lhs",
+      "label": {
+        "t": "lhs"
+      },
+      "value": "",
+      "extraction": "CreateArray|RemoveSpaces",
+      "allow_spaces": true,
+      "Type": "character",
+      "wrapped": "lhs=%val%,"
+    },
+    "rhs": {
+      "control": "input",
+      "no": "rhs",
+      "label": {
+        "t": "rhs"
+      },
+      "value": "",
+      "extraction": "CreateArray|RemoveSpaces",
+      "allow_spaces": true,
+      "Type": "character",
+      "wrapped": "rhs=%val%,"
+    },
+    "both": {
+      "control": "input",
+      "no": "both",
+      "label": {
+        "t": "both"
+      },
+      "value": "",
+      "extraction": "CreateArray|RemoveSpaces",
+      "allow_spaces": true,
+      "Type": "character",
+      "wrapped": "both=%val%,"
+    },
+    "none": {
+      "control": "input",
+      "no": "none",
+      "label": {
+        "t": "none"
+      },
+      "value": "",
+      "extraction": "CreateArray|RemoveSpaces",
+      "allow_spaces": true,
+      "Type": "character",
+      "wrapped": "none=%val%,"
+    },
+    "label4": {
+      "control": "labelVar",
+      "label": {
+        "t": "label4"
+      },
+      "no": "label4",
+      "style": "mt-2",
+      "h": 5
+    },
+    "both2": {
+      "control": "radioButton",
+      "label": {
+        "t": "rdboth"
+      },
+      "no": "defgrp",
+      "increment": "both2",
+      "value": "both",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "lhs2": {
+      "control": "radioButton",
+      "label": {
+        "t": "rdlhs"
+      },
+      "no": "defgrp",
+      "increment": "lhs2",
+      "value": "lhs",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "rhs2": {
+      "control": "radioButton",
+      "label": {
+        "t": "rdrhs"
+      },
+      "no": "defgrp",
+      "increment": "rhs2",
+      "value": "rhs",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "none2": {
+      "control": "radioButton",
+      "label": {
+        "t": "rdnone"
+      },
+      "no": "defgrp",
+      "increment": "none2",
+      "value": "none",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "minlen": {
+      "control": "inputSpinner",
+      "no": "minlen",
+      "label": {
+        "t": "minlen"
+      },
+      "min": 0,
+      "max": 9999999,
+      "step": 1,
+      "value": 1,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "maxlen": {
+      "control": "inputSpinner",
+      "no": "maxlen",
+      "label": {
+        "t": "maxlen"
+      },
+      "min": 0,
+      "max": 9999999,
+      "step": 1,
+      "value": 10,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "sortopt": {
+      "control": "labelVar",
+      "label": {
+        "t": "sortopt"
+      },
+      "no": "sortopt",
+      "style": "mt-2",
+      "h": 5
+    },
+    "sortby": {
+      "control": "labelVar",
+      "label": {
+        "t": "sortby"
+      },
+      "no": "sortby",
+      "style": "mt-3",
+      "h": 5
+    },
+    "rd1": {
+      "control": "radioButton",
+      "label": {
+        "t": "rd1"
+      },
+      "no": "sortgrp",
+      "increment": "rd1",
+      "value": "confidence",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "rd2": {
+      "control": "radioButton",
+      "label": {
+        "t": "rd2"
+      },
+      "no": "sortgrp",
+      "increment": "rd2",
+      "value": "lift",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "rd3": {
+      "control": "radioButton",
+      "label": {
+        "t": "rd3"
+      },
+      "no": "sortgrp",
+      "increment": "rd3",
+      "value": "support",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "sortord": {
+      "control": "labelVar",
+      "label": {
+        "t": "sortord"
+      },
+      "no": "sortord",
+      "style": "mt-3",
+      "h": 5
+    },
+    "increasing": {
+      "control": "radioButton",
+      "label": {
+        "t": "increasing"
+      },
+      "no": "ordergrp",
+      "increment": "increasing",
+      "value": "FALSE",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "decreasing": {
+      "control": "radioButton",
+      "label": {
+        "t": "decreasing"
+      },
+      "no": "ordergrp",
+      "increment": "decreasing",
+      "value": "TRUE",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "noofrules": {
+      "control": "labelVar",
+      "label": {
+        "t": "noofrules"
+      },
+      "no": "noofrules",
+      "style": "mt-2",
+      "h": 5
+    },
+    "numofrule": {
+      "control": "radioButton",
+      "label": {
+        "t": "noofrules"
+      },
+      "no": "gpbox2",
+      "increment": "numofrule",
+      "value": "FALSE",
+      "state": "checked",
+      "extraction": "ValueAsIs",
+      "dependant_objects": [
+        "rulecount"
+      ]
+    },
+    "rulecount": {
+      "control": "inputSpinner",
+      "no": "rulecount",
+      "label": {
+        "t": "rulecount"
+      },
+      "min": 0,
+      "max": 9999999,
+      "step": 1,
+      "value": 20,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "fromto": {
+      "control": "radioButton",
+      "label": {
+        "t": "fromto"
+      },
+      "no": "gpbox2",
+      "increment": "fromto",
+      "value": "",
+      "state": "",
+      "extraction": "ValueAsIs",
+      "dependant_objects": [
+        "from",
+        "to"
+      ]
+    },
+    "from": {
+      "control": "inputSpinner",
+      "no": "from",
+      "label": {
+        "t": "from"
+      },
+      "min": 0,
+      "max": 9999999,
+      "step": 1,
+      "value": 1,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "to": {
+      "control": "inputSpinner",
+      "no": "to",
+      "label": {
+        "t": "to"
+      },
+      "min": 0,
+      "max": 9999999,
+      "step": 1,
+      "value": 10,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "advoptions": {
+      "control": "optionsVar",
+      "no": "advoptions",
+      "name": {
+        "t": "advoptions"
+      },
+      "content": [
+        {
+          "ref": "minlen"
+        },
+        {
+          "ref": "maxlen"
+        },
+        {
+          "ref": "sortopt"
+        },
+        {
+          "ref": "sortby"
+        },
+        {
+          "ref": "rd1"
+        },
+        {
+          "ref": "rd2"
+        },
+        {
+          "ref": "rd3"
+        },
+        {
+          "ref": "sortord"
+        },
+        {
+          "ref": "increasing"
+        },
+        {
+          "ref": "decreasing"
+        },
+        {
+          "ref": "noofrules"
+        },
+        {
+          "ref": "numofrule"
+        },
+        {
+          "ref": "rulecount"
+        },
+        {
+          "ref": "fromto"
+        },
+        {
+          "ref": "from"
+        },
+        {
+          "ref": "to"
+        }
+      ]
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "idcolname"
+      },
+      {
+        "ref": "itemcolname"
+      }
+    ],
+    "bottom": [
+      {
+        "ref": "label1"
+      },
+      {
+        "ref": "rulesobj"
+      },
+      {
+        "ref": "rulesobjhint"
+      },
+      {
+        "ref": "support"
+      },
+      {
+        "ref": "supphint"
+      },
+      {
+        "ref": "confidence"
+      },
+      {
+        "ref": "prunerules"
+      },
+      {
+        "ref": "graphs"
+      },
+      {
+        "ref": "label2"
+      },
+      {
+        "ref": "label3"
+      },
+      {
+        "ref": "lhs"
+      },
+      {
+        "ref": "rhs"
+      },
+      {
+        "ref": "both"
+      },
+      {
+        "ref": "none"
+      },
+      {
+        "ref": "label4"
+      },
+      {
+        "ref": "lhs2"
+      },
+      {
+        "ref": "rhs2"
+      },
+      {
+        "ref": "both2"
+      },
+      {
+        "ref": "none2"
+      },
+      {
+        "ref": "advoptions"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-target",
+    "modal": "targetingItemsMultilineData"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  },
+  "handlers": "./targetingItemsMultilineData.handlers.js"
+}

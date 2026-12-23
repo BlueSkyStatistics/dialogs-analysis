@@ -1,0 +1,334 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "ttestIndependentSamplesLegacy",
+  "label": {
+    "t": "title"
+  },
+  "splitProcessing": false,
+  "modalType": "two",
+  "templates": {
+    "main": "\n# Run the T-test\nrequire(effectsize)\n{{if (options.selected.showEffectSizes == \"TRUE\")}}\nBSky_Independent_Sample_T_Test = BSkyIndSmTTest(varNamesOrVarGlobalIndices = c({{selected.Target | safe}}), \n    group = c('{{selected.Target2 | safe}}'), conf.level = {{selected.conflevel | safe}}, \n    alternative = '{{selected.gpbox2 | safe}}', \n    cohens_d = {{if (options.selected.cohensd ==\"0\")}}TRUE{{#else}}FALSE{{/if}}, \n    cohensd_correction = {{if (options.selected.cohensd ==\"1\")}}TRUE{{#else}}FALSE{{/if}},\n    hedges_g = {{if (options.selected.hedgesg ==\"0\")}}TRUE{{#else}}FALSE{{/if}}, \n    hedgesg_correction = {{if (options.selected.hedgesg ==\"1\")}}TRUE{{#else}}FALSE{{/if}},\n    glass_d = {{if (options.selected.glassd ==\"0\")}}TRUE{{#else}}FALSE{{/if}},  \n    glassd_correction = {{if (options.selected.glassd ==\"1\")}}TRUE{{#else}}FALSE{{/if}},\n    datasetNameOrDatasetGlobalIndex='{{dataset.name}}',\n    missing ={{selected.Missvals | safe}})\n{{#else}}\nBSky_Independent_Sample_T_Test = BSkyIndSmTTest(varNamesOrVarGlobalIndices=c({{selected.Target | safe}}), \n    group = c('{{selected.Target2 | safe}}'), conf.level={{selected.conflevel | safe}}, \n    alternative = '{{selected.gpbox2 | safe}}', \n    datasetNameOrDatasetGlobalIndex = '{{dataset.name}}',\n    missing = {{selected.Missvals | safe}})\n{{/if}}\n# Display the results\nBSkyFormat(BSky_Independent_Sample_T_Test)\n# Remove remporary objects\nif ( exists('BSky_Independent_Sample_T_Test')) rm(BSky_Independent_Sample_T_Test)\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "Target": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "Target"
+      },
+      "no": "Target",
+      "required": true,
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed",
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "label1": {
+      "control": "labelVar",
+      "label": {
+        "t": "label1"
+      },
+      "h": 6
+    },
+    "twosided": {
+      "control": "radioButton",
+      "label": {
+        "t": "test1"
+      },
+      "no": "gpbox2",
+      "increment": "twosided",
+      "value": "two.sided",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "greater": {
+      "control": "radioButton",
+      "label": {
+        "t": "test2"
+      },
+      "no": "gpbox2",
+      "increment": "greater",
+      "value": "greater",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "less": {
+      "control": "radioButton",
+      "label": {
+        "t": "test3"
+      },
+      "no": "gpbox2",
+      "increment": "less",
+      "value": "less",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "Target2": {
+      "control": "dstVariable",
+      "label": {
+        "t": "Target2"
+      },
+      "no": "Target2",
+      "required": true,
+      "filter": "Numeric|Logical|Ordinal|Nominal",
+      "extraction": "NoPrefix|UseComma"
+    },
+    "conf_level": {
+      "control": "inputSpinner",
+      "no": "conflevel",
+      "label": {
+        "t": "conflevel"
+      },
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "value": 0.95,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "label2": {
+      "control": "labelVar",
+      "label": {
+        "t": "label2"
+      },
+      "h": 6
+    },
+    "Analysis": {
+      "control": "radioButton",
+      "label": {
+        "t": "Analysis"
+      },
+      "no": "Missvals",
+      "increment": "Analysis",
+      "value": "0",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "Listwise": {
+      "control": "radioButton",
+      "label": {
+        "t": "Listwise"
+      },
+      "no": "Missvals",
+      "increment": "Listwise",
+      "value": "1",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "showEffectSizes": {
+      "control": "checkbox",
+      "label": {
+        "t": "showEffectSizes"
+      },
+      "no": "showEffectSizes",
+      "newline": true,
+      "extraction": "Boolean"
+    },
+    "label3": {
+      "control": "labelVar",
+      "label": {
+        "t": "label3"
+      },
+      "style": "mb-1, mt-1",
+      "h": 6
+    },
+    "cohensdNoCorrection": {
+      "control": "radioButton",
+      "label": {
+        "t": "cohensdNoCorrection"
+      },
+      "no": "cohensd",
+      "increment": "cohensdNoCorrection",
+      "value": "0",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "cohensdCorrect": {
+      "control": "radioButton",
+      "label": {
+        "t": "cohensdCorrect"
+      },
+      "no": "cohensd",
+      "increment": "cohensdCorrect",
+      "value": "1",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "hedgesgNoCorrection": {
+      "control": "radioButton",
+      "label": {
+        "t": "hedgesgNoCorrection"
+      },
+      "no": "hedgesg",
+      "increment": "hedgesgNoCorrection",
+      "value": "0",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "hedgesgCorrect": {
+      "control": "radioButton",
+      "label": {
+        "t": "hedgesgCorrect"
+      },
+      "no": "hedgesg",
+      "increment": "hedgesgCorrect",
+      "value": "1",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "label4": {
+      "control": "labelVar",
+      "label": {
+        "t": "label4"
+      },
+      "style": "mb-1, mt-1",
+      "h": 6
+    },
+    "label5": {
+      "control": "labelVar",
+      "label": {
+        "t": "label5"
+      },
+      "style": "mb-1, mt-1",
+      "h": 6
+    },
+    "glassdNoCorrection": {
+      "control": "radioButton",
+      "label": {
+        "t": "glassdNoCorrection"
+      },
+      "no": "glassd",
+      "increment": "glassdNoCorrection",
+      "value": "0",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "glassdCorrect": {
+      "control": "radioButton",
+      "label": {
+        "t": "glassdCorrect"
+      },
+      "no": "glassd",
+      "increment": "glassdCorrect",
+      "value": "1",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "effects": {
+      "control": "optionsVar",
+      "no": "effects",
+      "name": {
+        "t": "effectsizes"
+      },
+      "content": [
+        {
+          "ref": "showEffectSizes"
+        },
+        {
+          "ref": "label3"
+        },
+        {
+          "ref": "cohensdNoCorrection"
+        },
+        {
+          "ref": "cohensdCorrect"
+        },
+        {
+          "ref": "label4"
+        },
+        {
+          "ref": "hedgesgNoCorrection"
+        },
+        {
+          "ref": "hedgesgCorrect"
+        },
+        {
+          "ref": "label5"
+        },
+        {
+          "ref": "glassdNoCorrection"
+        },
+        {
+          "ref": "glassdCorrect"
+        }
+      ]
+    },
+    "MissingVals": {
+      "control": "optionsVar",
+      "no": "MissingVals",
+      "name": {
+        "t": "MissingVals"
+      },
+      "content": [
+        {
+          "ref": "label2"
+        },
+        {
+          "ref": "Analysis"
+        },
+        {
+          "ref": "Listwise"
+        }
+      ]
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "Target"
+      },
+      {
+        "ref": "Target2"
+      },
+      {
+        "ref": "label1"
+      },
+      {
+        "ref": "twosided"
+      },
+      {
+        "ref": "greater"
+      },
+      {
+        "ref": "less"
+      },
+      {
+        "ref": "conf_level"
+      }
+    ],
+    "bottom": [
+      {
+        "ref": "effects"
+      },
+      {
+        "ref": "MissingVals"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-t2",
+    "modal": "ttestIndependentSamplesLegacy"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

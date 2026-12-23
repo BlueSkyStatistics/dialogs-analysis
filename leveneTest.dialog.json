@@ -1,0 +1,115 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "leveneTest",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nrequire(car)\nrequire(moments)\nrequire(dplyr)\n#Summary statistics\nBSkyFormat(as.data.frame({{dataset.name}} %>% dplyr::group_by({{selected.tvarbox3 | safe}})  %>% dplyr::summarize(count_{{selected.tvarbox1 | safe}} =dplyr::n(), variance_{{selected.tvarbox1 | safe}}=stats::var({{selected.tvarbox1 | safe}},na.rm =TRUE),sd_{{selected.tvarbox1 | safe}}=stats::sd({{selected.tvarbox1 | safe}},na.rm =TRUE),std_err_{{selected.tvarbox1 | safe}}=BlueSky::bskystderr({{selected.tvarbox1 | safe}}),min_{{selected.tvarbox1 | safe}} = base::min({{selected.tvarbox1 | safe}}, na.rm = TRUE),Quantile_1st_{{selected.tvarbox1 | safe}} =stats::quantile({{selected.tvarbox1 | safe}}, probs = seq(0.25), na.rm = TRUE),mean_{{selected.tvarbox1 | safe}}=base::mean({{selected.tvarbox1 | safe}},na.rm =TRUE),median_{{selected.tvarbox1 | safe}}=stats::median({{selected.tvarbox1 | safe}},na.rm =TRUE),Quantile_3rd_{{selected.tvarbox1 | safe}} =stats::quantile({{selected.tvarbox1 | safe}}, probs = seq(0.75), na.rm = TRUE),skewness_{{selected.tvarbox1 | safe}}=moments::skewness({{selected.tvarbox1 | safe}},na.rm =TRUE), kurtosis_{{selected.tvarbox1 | safe}}=moments::kurtosis({{selected.tvarbox1 | safe}},na.rm =TRUE)    )),singleTableOutputHeader=\"Summary Statistics\")\n#Levene's test\nBSky_Levene_Test = leveneTest( {{selected.tvarbox1 | safe}} ~ interaction({{selected.tvarbox3 | safe}}), data={{dataset.name}}, center={{selected.gpbox1 | safe}} )\nBSkyFormat(as.data.frame(BSky_Levene_Test), singleTableOutputHeader=paste (\"Levene's test for homogenity of variances\", \"center ={{selected.gpbox1 | safe}}\") )\n                "
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "tvarbox1": {
+      "control": "dstVariable",
+      "label": {
+        "t": "tvarbox1"
+      },
+      "no": "tvarbox1",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "tvarbox3": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "tvarbox3"
+      },
+      "no": "tvarbox3",
+      "filter": "String|Numeric|Date|Logical|Ordinal|Nominal",
+      "extraction": "NoPrefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "label1": {
+      "control": "labelVar",
+      "label": {
+        "t": "label1"
+      },
+      "style": "mt-3",
+      "h": 5
+    },
+    "median": {
+      "control": "radioButton",
+      "label": {
+        "t": "median"
+      },
+      "no": "gpbox1",
+      "increment": "median",
+      "value": "stats::median",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "mean": {
+      "control": "radioButton",
+      "label": {
+        "t": "mean"
+      },
+      "no": "gpbox1",
+      "increment": "mean",
+      "value": "base::mean",
+      "state": "",
+      "extraction": "ValueAsIs"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "tvarbox1"
+      },
+      {
+        "ref": "tvarbox3"
+      },
+      {
+        "ref": "label1"
+      },
+      {
+        "ref": "median"
+      },
+      {
+        "ref": "mean"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-l",
+    "modal": "leveneTest"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

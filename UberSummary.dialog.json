@@ -1,0 +1,332 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "UberSummary",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nrequire(psych);\nrequire(dplyr);\n\n\n# Transpose the grouped \"long\" stats table into a wide layout.\n#\n# df           : data frame built by BSkySummaryStats with columns\n#                [group cols..., \"stats\", var1, var2, ...]\n#                (group labels are only filled on the first stat row of each\n#                group combination; the rest are \"\")\n# n_group_cols : number of grouping variables\n# layout       : \"var_stat\"    -> one row per group combo, columns Var.stat ordered by variable\n#                \"stat_var\"    -> one row per group combo, columns Var.stat ordered by stat\n#                \"by_var_rows\" -> one row per group combo x variable, columns = stats\nBSkyGroupedStatsToWide <- function(df, n_group_cols,\n                                   layout = c(\"var_stat\", \"stat_var\", \"by_var_rows\")) {\n    layout     <- match.arg(layout)\n    group_cols <- names(df)[seq_len(n_group_cols)]\n    var_cols   <- setdiff(names(df), c(group_cols, \"stats\"))\n\n    df[] <- lapply(df, as.character)\n\n    # 1. Forward-fill blank group labels\n    for (g in group_cols) {\n        last <- \"\"\n        for (r in seq_len(nrow(df))) {\n            if (!is.na(df[r, g]) && df[r, g] != \"\") {\n                last <- df[r, g]\n            } else {\n                df[r, g] <- last\n            }\n        }\n    }\n\n    # 2. Preserve original order of group combinations and stats\n    df$.grp    <- do.call(paste, c(df[group_cols], sep = \"\r\"))\n    grp_order  <- unique(df$.grp)\n    stat_order <- unique(df$stats)\n\n    # 3. Long -> tidy (one row per group x stat x variable)\n    tidy <- do.call(rbind, lapply(var_cols, function(v) {\n        data.frame(.grp = df$.grp, stats = df$stats, variable = v,\n                   value = df[[v]], stringsAsFactors = FALSE)\n    }))\n\n    # 4. Lookup of group labels, one row per group combo, in original order\n    group_lookup <- df[!duplicated(df$.grp), c(\".grp\", group_cols), drop = FALSE]\n    group_lookup <- group_lookup[match(grp_order, group_lookup$.grp), , drop = FALSE]\n\n    if (layout == \"by_var_rows\") {\n        # rows = group combo x variable, columns = stats\n        out <- do.call(rbind, lapply(grp_order, function(gk) {\n            do.call(rbind, lapply(var_cols, function(v) {\n                sub  <- tidy[tidy$.grp == gk & tidy$variable == v, ]\n                vals <- sub$value[match(stat_order, sub$stats)]\n                row  <- as.data.frame(as.list(vals), stringsAsFactors = FALSE)\n                names(row) <- stat_order\n                cbind(group_lookup[group_lookup$.grp == gk, group_cols, drop = FALSE],\n                      Variable = v, row, row.names = NULL)\n            }))\n        }))\n    } else {\n        # rows = group combo, columns = variable x stat\n        if (length(var_cols) == 1) {\n            combos    <- data.frame(variable = var_cols[1], stats = stat_order,\n                                    stringsAsFactors = FALSE)\n            col_names <- stat_order\n        } else if (layout == \"var_stat\") {\n            combos    <- expand.grid(stats = stat_order, variable = var_cols,\n                                     stringsAsFactors = FALSE)\n            col_names <- paste(combos$variable, combos$stats, sep = \".\")\n        } else {\n            combos    <- expand.grid(variable = var_cols, stats = stat_order,\n                                     stringsAsFactors = FALSE)\n            col_names <- paste(combos$variable, combos$stats, sep = \".\")\n        }\n\n        combo_key <- paste(combos$variable, combos$stats, sep = \"\r\")\n        mat <- do.call(rbind, lapply(grp_order, function(gk) {\n            sub <- tidy[tidy$.grp == gk, ]\n            sub$value[match(combo_key, paste(sub$variable, sub$stats, sep = \"\r\"))]\n        }))\n\n        out <- data.frame(group_lookup[group_cols], mat, stringsAsFactors = FALSE)\n        names(out) <- c(group_cols, col_names)\n    }\n\n    # 5. Blank repeated OUTER group labels; always keep the leaf (innermost) filled.\n    #    Keys are computed BEFORE any blanking, using the full path down to each level,\n    #    so \"Good|Batch2\" is never confused with \"Bad|Batch2\".\n    n_g  <- length(group_cols)\n    keys <- lapply(seq_len(n_g), function(k)\n        do.call(paste, c(out[group_cols[seq_len(k)]], sep = \"\r\")))\n\n    if (n_g > 1) {\n        for (k in seq_len(n_g - 1)) {\n            out[duplicated(keys[[k]]), group_cols[k]] <- \"\"\n        }\n    }\n\n    rownames(out) <- NULL\n    out\n}\n\n\ncv <<- function(x, na.rm = TRUE)  {\n\t\t\tsd(x, na.rm = na.rm)/mean(x, na.rm = na.rm)\n}\n\n\nbsky_tmp_stat_tbl = {{dataset.name}} %>%\ndplyr::group_by({{selected.tvarbox2 | safe}}) %>%\n    dplyr::select({{selected.tvarbox1 | safe}},{{selected.tvarbox2 | safe}}) %>%\n        BSkySummaryStats(stats = c(min={{selected.min | safe}}, \n                                        max={{selected.max | safe}}, \n                                        mean={{selected.mean | safe}}, \n                                        median={{selected.median | safe}}, \n                                        sum={{selected.sum | safe}}, \n                                        sd={{selected.sd | safe}}, \n                                        stderror={{selected.stderror | safe}}, \n                                        skew={{selected.skew | safe}},\n                                        mad={{selected.mad | safe}},\n                                        kurtos={{selected.kurtos | safe}},\n                                        iqr={{selected.iqr | safe}}, \n                                        quantiles={{selected.quantile | safe}}), \n                                    quantilesProbs = c({{selected.probs | safe}}), \n                                    {{if (options.selected.ChkboxShowOnlyTopFewFactors==\"TRUE\")}}maxsum = {{selected.txtNumTopFactorsToShow | safe}}{{#else}}maxsum = 0{{/if}}, datasetName=\"{{dataset.name}}\",\n                                    additionalStats = {{selected.addIsstatnames | safe}},\n                                    long_table={{selected.longTbl | safe}}) \n\t\t\t\t\t\t\t\t\t\n{{if(options.selected.tvarbox2 === \"\" || options.selected.longTbl !== \"TRUE\" )}}\n\t\t\tbsky_tmp_stat_tbl\t%>%\n\t\t\t\t\tBSkyFormat() \n{{#else}}\n\t\t\tbsky_tmp_stat_tbl[[1]] %>%\n\t\t\t\t\t\tBSkyFormat(outputTableRenames = \"Dataset Overview\") \n\t\t\t\t\t\t\t\t\t\n\t\t\tBSkyGroupedStatsToWide(bsky_tmp_stat_tbl[[2]], \n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tn_group_cols = length(strsplit('{{selected.tvarbox2 | safe}}', \",\")[[1]]),\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tlayout =\"by_var_rows\") %>%\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tBSkyFormat(outputTableRenames = \"Numerical Statistical Analysis by Variable\") \t\t\t\n{{/if}}\t\n\t\t\t\t\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "tvarbox1": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "tvarbox1"
+      },
+      "no": "tvarbox1",
+      "filter": "String|Numeric|Date|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "tvarbox2": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "tvarbox2"
+      },
+      "no": "tvarbox2",
+      "filter": "Numeric|Ordinal|Nominal",
+      "extraction": "NoPrefix|UseComma",
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "label1": {
+      "control": "labelVar",
+      "label": {
+        "t": "label1"
+      },
+      "style": "mt-3",
+      "h": 5
+    },
+    "min": {
+      "control": "checkbox",
+      "label": {
+        "t": "min"
+      },
+      "state": "checked",
+      "newline": true,
+      "no": "min",
+      "extraction": "Boolean"
+    },
+    "max": {
+      "control": "checkbox",
+      "label": {
+        "t": "max"
+      },
+      "state": "checked",
+      "newline": true,
+      "no": "max",
+      "extraction": "Boolean"
+    },
+    "mean": {
+      "control": "checkbox",
+      "label": {
+        "t": "mean"
+      },
+      "state": "checked",
+      "newline": true,
+      "no": "mean",
+      "extraction": "Boolean"
+    },
+    "median": {
+      "control": "checkbox",
+      "label": {
+        "t": "median"
+      },
+      "newline": true,
+      "state": "checked",
+      "no": "median",
+      "extraction": "Boolean"
+    },
+    "sum": {
+      "control": "checkbox",
+      "label": {
+        "t": "sum"
+      },
+      "newline": true,
+      "no": "sum",
+      "extraction": "Boolean"
+    },
+    "sd": {
+      "control": "checkbox",
+      "label": {
+        "t": "sd"
+      },
+      "newline": true,
+      "state": "checked",
+      "no": "sd",
+      "extraction": "Boolean"
+    },
+    "stderror": {
+      "control": "checkbox",
+      "label": {
+        "t": "stderror"
+      },
+      "newline": true,
+      "state": "checked",
+      "no": "stderror",
+      "extraction": "Boolean"
+    },
+    "skew": {
+      "control": "checkbox",
+      "label": {
+        "t": "skew"
+      },
+      "newline": true,
+      "no": "skew",
+      "extraction": "Boolean"
+    },
+    "mad": {
+      "control": "checkbox",
+      "label": {
+        "t": "mad"
+      },
+      "newline": true,
+      "no": "mad",
+      "extraction": "Boolean"
+    },
+    "kurtos": {
+      "control": "checkbox",
+      "label": {
+        "t": "kurtos"
+      },
+      "newline": true,
+      "no": "kurtos",
+      "extraction": "Boolean"
+    },
+    "iqr": {
+      "control": "checkbox",
+      "label": {
+        "t": "iqr"
+      },
+      "newline": true,
+      "no": "iqr",
+      "extraction": "Boolean"
+    },
+    "quantiles": {
+      "control": "checkbox",
+      "label": {
+        "t": "quantiles"
+      },
+      "newline": true,
+      "state": "checked",
+      "no": "quantile",
+      "extraction": "Boolean"
+    },
+    "probs": {
+      "control": "input",
+      "no": "probs",
+      "label": {
+        "t": "probs"
+      },
+      "placeholder": "",
+      "ml": 4,
+      "extraction": "TextAsIs",
+      "allow_spaces": true,
+      "value": "0, 0.25, 0.5, 0.75, 1"
+    },
+    "addIsstatnames": {
+      "control": "input",
+      "no": "addIsstatnames",
+      "label": {
+        "t": "addIsstatnames"
+      },
+      "placeholder": "",
+      "extraction": "CreateArray|RemoveSpaces",
+      "allow_spaces": true,
+      "value": "cv, var, range_spread"
+    },
+    "label3": {
+      "control": "labelVar",
+      "label": {
+        "t": "label3"
+      },
+      "style": "mt-2",
+      "h": 6
+    },
+    "ChkboxShowOnlyTopFewFactors": {
+      "control": "checkbox",
+      "label": {
+        "t": "ChkboxShowOnlyTopFewFactors"
+      },
+      "style": "mt-3",
+      "dependant_objects": [
+        "txtNumTopFactorsToShow"
+      ],
+      "no": "ChkboxShowOnlyTopFewFactors",
+      "required": true,
+      "state": "checked",
+      "extraction": "Boolean"
+    },
+    "txtNumTopFactorsToShow": {
+      "control": "inputSpinner",
+      "no": "txtNumTopFactorsToShow",
+      "label": {
+        "t": "txtNumTopFactorsToShow"
+      },
+      "style": "ms-2 mb-1",
+      "min": 1,
+      "max": 9999999,
+      "step": 1,
+      "value": 30,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "label2": {
+      "control": "labelVar",
+      "label": {
+        "t": "label2"
+      },
+      "style": "mb-3",
+      "h": 6
+    },
+    "longTbl": {
+      "control": "checkbox",
+      "label": {
+        "t": "label4"
+      },
+      "style": "mt-2",
+      "no": "longTbl",
+      "extraction": "Boolean"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "tvarbox1"
+      },
+      {
+        "ref": "tvarbox2"
+      }
+    ],
+    "bottom": [
+      {
+        "ref": "label1"
+      },
+      {
+        "ref": "min"
+      },
+      {
+        "ref": "max"
+      },
+      {
+        "ref": "mean"
+      },
+      {
+        "ref": "median"
+      },
+      {
+        "ref": "sum"
+      },
+      {
+        "ref": "sd"
+      },
+      {
+        "ref": "stderror"
+      },
+      {
+        "ref": "skew"
+      },
+      {
+        "ref": "mad"
+      },
+      {
+        "ref": "kurtos"
+      },
+      {
+        "ref": "iqr"
+      },
+      {
+        "ref": "quantiles"
+      },
+      {
+        "ref": "probs"
+      },
+      {
+        "ref": "addIsstatnames"
+      },
+      {
+        "ref": "ChkboxShowOnlyTopFewFactors"
+      },
+      {
+        "ref": "label2"
+      },
+      {
+        "ref": "txtNumTopFactorsToShow"
+      },
+      {
+        "ref": "longTbl"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-sigma",
+    "modal": "UberSummary"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "frequencyForFactorsTopN",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nbfacvar = BSkyFactorVariableAnalysis (vars=c({{selected.subsetvars | safe}}), data={{dataset.name}}, show.only.top.factors={{selected.ChkboxShowOnlyTopFewFactors | safe}}, max.number.top.factors={{selected.txtNumTopFactorsToShow | safe}})\nBSkyFormat(bfacvar)\n                "
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "subsetvars": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "subsetvars"
+      },
+      "no": "subsetvars",
+      "filter": "Numeric|Ordinal|Nominal",
+      "extraction": "NoPrefix|UseComma|Enclosed",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "ChkboxShowOnlyTopFewFactors": {
+      "control": "checkbox",
+      "label": {
+        "t": "ChkboxShowOnlyTopFewFactors"
+      },
+      "dependant_objects": [
+        "txtNumTopFactorsToShow"
+      ],
+      "no": "ChkboxShowOnlyTopFewFactors",
+      "checked": true,
+      "extraction": "Boolean"
+    },
+    "txtNumTopFactorsToShow": {
+      "control": "inputSpinner",
+      "no": "txtNumTopFactorsToShow",
+      "label": {
+        "t": "txtNumTopFactorsToShow"
+      },
+      "min": 1,
+      "max": 9999999,
+      "step": 1,
+      "value": 30,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "label1": {
+      "control": "labelVar",
+      "label": {
+        "t": "label1"
+      },
+      "style": "mb-3",
+      "h": 6
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "subsetvars"
+      },
+      {
+        "ref": "ChkboxShowOnlyTopFewFactors"
+      },
+      {
+        "ref": "label1"
+      },
+      {
+        "ref": "txtNumTopFactorsToShow"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-fn",
+    "modal": "frequencyForFactorsTopN"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "frequencyTableLegacy",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\n#Run the the frequency command            \nBSkyFreqResults <- BSkyFrequency( vars = c({{selected.subsetvars | safe}}) , data = {{dataset.name}})\n#Display the results\nBSkyFormat(BSkyFreqResults)\n#Remove the temporary object\nif (exists('BSkyFreqResults')) rm (BSkyFreqResults)\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "subsetvars": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "subsetvars"
+      },
+      "no": "subsetvars",
+      "filter": "String|Numeric|Date|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "subsetvars"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-f",
+    "modal": "frequencyTableLegacy"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

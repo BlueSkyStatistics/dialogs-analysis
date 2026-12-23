@@ -1,0 +1,51 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "summaryStatsAllVarsControlLevels",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "one",
+  "templates": {
+    "main": "\nBSky_Dataset_Overview = data.frame(Dataset = c(\"{{dataset.name}}\"),Variables = length(names({{dataset.name}})),Observations = nrow({{dataset.name}}))\nBSky_Dataset_Summary = ftable(summary( {{dataset.name}}, maxsum={{selected.levels | safe}}))\nBSky_Dataset_Summary[is.na(BSky_Dataset_Summary[])]=c(\"\")\nBSkyFormat(BSky_Dataset_Overview, singleTableOutputHeader=c(\"Dataset Overview\"))\nBSkyFormat(BSky_Dataset_Summary, singleTableOutputHeader=c(\"Summary for All Variables\"))\n#remove(BSky_Dataset_Overview)\n"
+  },
+  "controls": {
+    "levels": {
+      "control": "inputSpinner",
+      "no": "levels",
+      "label": {
+        "t": "levels"
+      },
+      "min": 1,
+      "max": 9999999,
+      "required": true,
+      "step": 1,
+      "value": 15,
+      "extraction": "NoPrefix|UseComma"
+    }
+  },
+  "layout": {
+    "items": [
+      {
+        "ref": "levels"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-sigma-control",
+    "modal": "summaryStatsAllVarsControlLevels"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

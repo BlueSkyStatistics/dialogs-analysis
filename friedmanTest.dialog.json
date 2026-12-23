@@ -1,0 +1,60 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "friedmanTest",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\n#Handling NAs\nBSky_samples <- na.omit( with({{dataset.name}}, cbind({{selected.tvarbox1 | safe}})))\nBSky_Median = as.data.frame( t(apply(BSky_samples,2,median)))\n#Running the test\nBSky_Friedman_Test = friedman.test(BSky_samples)\nBSkyFormat(BSky_Median,singleTableOutputHeader = \"Medians\")\nBSkyFormat(BSky_Friedman_Test )\n#remove(BSky_Median)\n#remove(BSky_Friedman_Test)\n                "
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "tvarbox1": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "tvarbox1"
+      },
+      "no": "tvarbox1",
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "tvarbox1"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-f",
+    "modal": "friedmanTest"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

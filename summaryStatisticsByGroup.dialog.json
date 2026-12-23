@@ -1,0 +1,76 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "summaryStatisticsByGroup",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nBSky_Dataset_Overview = data.frame(Dataset = c(\"{{dataset.name}}\"),Variables = length(names({{dataset.name}})),Observations = nrow({{dataset.name}}))\nBSky_Summary_Statistics = by({{dataset.name}}[c({{selected.tvarbox1 | safe}})], list({{selected.tvarbox2 | safe}}), base::summary)\nBSkyFormat(BSky_Dataset_Overview, singleTableOutputHeader=c(\"Dataset Overview\"))\nBSkyFormat(BSky_Summary_Statistics, singleTableOutputHeader=c(\"Summary Statistics by Group\"))\n#remove(BSky_Dataset_Overview)\n#remove(BSky_Summary_Statistics)\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "tvarbox1": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "tvarbox1"
+      },
+      "no": "tvarbox1",
+      "filter": "Numeric|Date|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "tvarbox2": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "tvarbox2"
+      },
+      "no": "tvarbox2",
+      "filter": "String|Numeric|Date|Logical|Ordinal|Nominal",
+      "extraction": "Prefix|UseComma",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "tvarbox1"
+      },
+      {
+        "ref": "tvarbox2"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-sigma-by-group",
+    "modal": "summaryStatisticsByGroup"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

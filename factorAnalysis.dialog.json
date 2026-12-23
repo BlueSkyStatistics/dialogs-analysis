@@ -1,0 +1,349 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "factorAnalysis",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\n## [Factor Analysis]\nrequire(GPArotation)\n{{if (options.selected.noOfFactors ==0 && options.selected.factorextraction ==\"FALSE\" )}}cat(\"ERROR: The number of factors you need to extract needs to be greater than 0\"){{#else}}\nBSkyFARes <-BSkyFactorAnalysis(vars=c({{selected.destination | safe}}), autoextraction ={{selected.factorextraction | safe}},factors={{selected.noOfFactors | safe}}, screeplot ={{selected.screeplot | safe}},rotation=\"{{selected.grpBox2 | safe}}\", saveScores ={{selected.saveScores | safe}},scores=\"{{selected.scores | safe}}\", prefixForScores=\"{{selected.varForScores | safe}}\",dataset=\"{{dataset.name}}\")\n#Display the results in the output grid\nBSkyFormat(BSkyFARes)\n#Refresh the dataset in the data grid to show the factor scores \nBSkyLoadRefresh(\"{{dataset.name}}\",{{selected.saveScores | safe}})\n{{/if}}\n{{if (options.selected.parallel==\"TRUE\")}}\nrequire(psych)\npsych::fa.parallel({{dataset.name}}[,c({{selected.destination | safe}})],fa=\"fa\")\n{{/if}}\n            "
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "destination": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "destination"
+      },
+      "no": "destination",
+      "copy": true,
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed",
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "label1": {
+      "control": "labelVar",
+      "label": {
+        "t": "label1"
+      },
+      "h": 5
+    },
+    "autoFactExt": {
+      "control": "radioButton",
+      "label": {
+        "t": "factorextraction1"
+      },
+      "no": "factorextraction",
+      "increment": "autoFactExt",
+      "value": "TRUE",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "specifyFactors": {
+      "control": "radioButton",
+      "label": {
+        "t": "factorextraction2"
+      },
+      "no": "factorextraction",
+      "increment": "specifyFactors",
+      "value": "FALSE",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "noOfFactors": {
+      "control": "inputSpinner",
+      "no": "noOfFactors",
+      "label": {
+        "t": "noOfFactors"
+      },
+      "min": 0,
+      "max": 9999999,
+      "ml": 4,
+      "step": 1,
+      "value": 2,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "screeplot": {
+      "control": "checkbox",
+      "label": {
+        "t": "screeplot"
+      },
+      "no": "screeplot",
+      "extraction": "Boolean"
+    },
+    "label2": {
+      "control": "labelVar",
+      "label": {
+        "t": "label2"
+      },
+      "style": "mt-2",
+      "h": 5
+    },
+    "saveScores": {
+      "control": "checkbox",
+      "label": {
+        "t": "saveScores"
+      },
+      "no": "saveScores",
+      "newline": true,
+      "extraction": "Boolean",
+      "required": true,
+      "dependant_objects": [
+        "varForScores"
+      ]
+    },
+    "bartlett": {
+      "control": "radioButton",
+      "label": {
+        "t": "scores1"
+      },
+      "style": "ms-3",
+      "no": "scores",
+      "increment": "bartlett",
+      "value": "Bartlett",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "regression": {
+      "control": "radioButton",
+      "label": {
+        "t": "scores2"
+      },
+      "style": "ms-3",
+      "no": "scores",
+      "increment": "regression",
+      "value": "regression",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "varForScores": {
+      "control": "input",
+      "no": "varForScores",
+      "label": {
+        "t": "varForScores"
+      },
+      "ml": 4,
+      "type": "character",
+      "placeholder": "",
+      "extraction": "TextAsIs",
+      "value": ""
+    },
+    "label3": {
+      "control": "labelVar",
+      "label": {
+        "t": "label3"
+      },
+      "h": 5,
+      "style": "mt-2"
+    },
+    "None": {
+      "control": "radioButton",
+      "label": {
+        "t": "grpBox21"
+      },
+      "no": "grpBox2",
+      "increment": "none",
+      "value": "none",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "Varimax": {
+      "control": "radioButton",
+      "label": {
+        "t": "grpBox22"
+      },
+      "no": "grpBox2",
+      "increment": "varimax",
+      "value": "varimax",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "Promax": {
+      "control": "radioButton",
+      "label": {
+        "t": "grpBox23"
+      },
+      "no": "grpBox2",
+      "increment": "promax",
+      "value": "promax",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "BentlerQ": {
+      "control": "radioButton",
+      "label": {
+        "t": "grpBox24"
+      },
+      "no": "grpBox2",
+      "increment": "BentlerQ",
+      "value": "bentlerQ",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "Quartimax": {
+      "control": "radioButton",
+      "label": {
+        "t": "grpBox25"
+      },
+      "no": "grpBox2",
+      "increment": "Quartimax",
+      "value": "quartimax",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "Oblimin": {
+      "control": "radioButton",
+      "label": {
+        "t": "grpBox26"
+      },
+      "no": "grpBox2",
+      "increment": "oblimin",
+      "value": "oblimin",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "GeominQ": {
+      "control": "radioButton",
+      "label": {
+        "t": "grpBox27"
+      },
+      "no": "grpBox2",
+      "increment": "geominQ",
+      "value": "geominQ",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "GeominT": {
+      "control": "radioButton",
+      "label": {
+        "t": "grpBox28"
+      },
+      "no": "grpBox2",
+      "increment": "geominT",
+      "value": "geominT",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "Simplimax": {
+      "control": "radioButton",
+      "label": {
+        "t": "grpBox29"
+      },
+      "no": "grpBox2",
+      "increment": "simplimax",
+      "value": "simplimax",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "parallel": {
+      "control": "checkbox",
+      "label": {
+        "t": "parallel"
+      },
+      "newline": true,
+      "style": "mt:4",
+      "no": "parallel",
+      "extraction": "Boolean"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "destination"
+      }
+    ],
+    "bottom": [
+      {
+        "ref": "label1"
+      },
+      {
+        "ref": "autoFactExt"
+      },
+      {
+        "ref": "specifyFactors"
+      },
+      {
+        "ref": "noOfFactors"
+      },
+      {
+        "ref": "screeplot"
+      },
+      {
+        "ref": "parallel"
+      },
+      {
+        "ref": "label2"
+      },
+      {
+        "ref": "saveScores"
+      },
+      {
+        "ref": "bartlett"
+      },
+      {
+        "ref": "regression"
+      },
+      {
+        "ref": "varForScores"
+      },
+      {
+        "ref": "label3"
+      },
+      {
+        "ref": "None"
+      },
+      {
+        "ref": "Varimax"
+      },
+      {
+        "ref": "Promax"
+      },
+      {
+        "ref": "BentlerQ"
+      },
+      {
+        "ref": "Quartimax"
+      },
+      {
+        "ref": "Oblimin"
+      },
+      {
+        "ref": "GeominQ"
+      },
+      {
+        "ref": "GeominT"
+      },
+      {
+        "ref": "Simplimax"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-fa",
+    "modal": "factorAnalysis"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

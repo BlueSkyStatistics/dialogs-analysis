@@ -1,0 +1,87 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "missingValueAnalysis",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nlocal({\n##Run summary analysis on missing values\nmissVarSummary <-naniar::miss_var_summary(as.data.frame({{dataset.name}}[,c({{selected.subsetvars | safe}})]), order ={{selected.chk1 | safe}}, add_cumsum={{selected.chk2 | safe}})\n##Display results in tabular form\nBSkyFormat(as.data.frame(missVarSummary), singleTableOutputHeader = \"Missing Variable Summary\")\n##Analyze cases that are missing\nmissCaseSummary <-naniar::miss_case_summary(as.data.frame({{dataset.name}}[,c({{selected.subsetvars | safe}})]),order ={{selected.chk1 | safe}}, add_cumsum={{selected.chk2 | safe}} )\n##Display the results in tabular form\nBSkyFormat(as.data.frame(missCaseSummary), singleTableOutputHeader = \"Missing Case Summary\")\n})\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "subsetvars": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "subsetvars"
+      },
+      "no": "subsetvars",
+      "filter": "String|Numeric|Date|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed",
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "chk1": {
+      "control": "checkbox",
+      "label": {
+        "t": "chk1"
+      },
+      "no": "chk1",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE"
+    },
+    "chk2": {
+      "control": "checkbox",
+      "label": {
+        "t": "chk2"
+      },
+      "no": "chk2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "subsetvars"
+      },
+      {
+        "ref": "chk1"
+      },
+      {
+        "ref": "chk2"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-na_row",
+    "modal": "missingValueAnalysis"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

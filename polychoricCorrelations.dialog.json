@@ -1,0 +1,189 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "polychoricCorrelations",
+  "label": {
+    "t": "title"
+  },
+  "splitProcessing": false,
+  "modalType": "two",
+  "templates": {
+    "main": "\nrequire(polycor);\n#The function polychor returns an object of class polycor or numeric, the function handles the formatting of both polycor and numerics so that they display nicely\npolycor::polychor(x={{dataset.name}}${{selected.Target | safe}}, y={{dataset.name}}${{selected.Target2 | safe}}, ML={{selected.gpbox2 | safe}}, \n    std.err={{selected.Missvals | safe}}, maxcor={{selected.conflevel | safe}},\n    {{if (options.selected.Seed != \"\")}}start={{selected.Seed | safe}},{{/if}}\n     thresholds={{selected.showEffectSizes | safe}}) %>% BSkyFormatPolycor(tableHeader = \"{{selected.Target | safe}},{{selected.Target2 | safe}}\") %>% BSkyFormat()\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "Target": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "Target"
+      },
+      "no": "Target",
+      "required": true,
+      "filter": "Numeric|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma"
+    },
+    "Target2": {
+      "control": "dstVariable",
+      "label": {
+        "t": "Target2"
+      },
+      "no": "Target2",
+      "required": true,
+      "filter": "Numeric|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma"
+    },
+    "label1": {
+      "control": "labelVar",
+      "label": {
+        "t": "label1"
+      },
+      "h": 6
+    },
+    "label2": {
+      "control": "labelVar",
+      "label": {
+        "t": "header"
+      },
+      "h": 6
+    },
+    "twosided": {
+      "control": "radioButton",
+      "label": {
+        "t": "test1"
+      },
+      "no": "gpbox2",
+      "increment": "twosided",
+      "value": "FALSE",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "greater": {
+      "control": "radioButton",
+      "label": {
+        "t": "test2"
+      },
+      "no": "gpbox2",
+      "increment": "greater",
+      "value": "TRUE",
+      "style": "mb:3",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "Missvals": {
+      "control": "checkbox",
+      "label": {
+        "t": "Missvals"
+      },
+      "no": "Missvals",
+      "newline": true,
+      "extraction": "Boolean"
+    },
+    "conf_level": {
+      "control": "inputSpinner",
+      "no": "conflevel",
+      "label": {
+        "t": "conflevel"
+      },
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "value": 0.99,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "Seed": {
+      "control": "input",
+      "no": "Seed",
+      "allow_spaces": true,
+      "label": {
+        "t": "Seed"
+      },
+      "extraction": "TextAsIs"
+    },
+    "showEffectSizes": {
+      "control": "checkbox",
+      "label": {
+        "t": "showEffectSizes"
+      },
+      "no": "showEffectSizes",
+      "style": "mt-3",
+      "newline": true,
+      "extraction": "Boolean"
+    },
+    "MissingVals": {
+      "control": "optionsVar",
+      "no": "MissingVals",
+      "name": {
+        "t": "advanced_lbl"
+      },
+      "content": [
+        {
+          "ref": "conf_level"
+        },
+        {
+          "ref": "Seed"
+        },
+        {
+          "ref": "showEffectSizes"
+        }
+      ]
+    }
+  },
+  "layout": {
+    "head": [
+      {
+        "ref": "label2"
+      }
+    ],
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "Target"
+      },
+      {
+        "ref": "Target2"
+      },
+      {
+        "ref": "label1"
+      },
+      {
+        "ref": "twosided"
+      },
+      {
+        "ref": "greater"
+      },
+      {
+        "ref": "Missvals"
+      }
+    ],
+    "bottom": [
+      {
+        "ref": "MissingVals"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-rank",
+    "modal": "polychoricCorrelations"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  },
+  "handlers": "./polychoricCorrelations.handlers.js"
+}

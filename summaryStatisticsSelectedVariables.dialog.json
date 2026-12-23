@@ -1,0 +1,60 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "summaryStatisticsSelectedVariables",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\nBSky_Dataset_Overview = data.frame(Dataset = c(\"{{dataset.name}}\"),Variables = length(names({{dataset.name}})),Observations = nrow({{dataset.name}}))\nBSky_Summary_By_Variable <- ftable(summary({{dataset.name}}[c({{selected.subsetvars | safe}})], maxsum =  1+max(sapply( {{dataset.name}}[c({{selected.subsetvars | safe}})] [,sapply( {{dataset.name}}[c({{selected.subsetvars | safe}})], is.factor)], nlevels  )) ))\nBSky_Summary_By_Variable[is.na(BSky_Summary_By_Variable[])]=c(\"\")\nBSkyFormat(BSky_Dataset_Overview, singleTableOutputHeader=c(\"Dataset Overview\"))\nBSkyFormat(BSky_Summary_By_Variable, singleTableOutputHeader=c(\"Summary By Variable\"))\n                "
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "subsetvars": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "subsetvars"
+      },
+      "no": "subsetvars",
+      "filter": "String|Numeric|Date|Logical|Ordinal|Nominal|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed",
+      "required": true,
+      "r": [
+        "{{ var | safe}}"
+      ]
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "subsetvars"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-sigma-variables",
+    "modal": "summaryStatisticsSelectedVariables"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

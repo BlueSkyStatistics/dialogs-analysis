@@ -1,0 +1,159 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "sampleMoment",
+  "label": {
+    "t": "title"
+  },
+  "splitProcessing": false,
+  "modalType": "two",
+  "templates": {
+    "main": "\nlocal({\n## Prepare\nrequire(moments)\n## Compute\nvars <- c({{selected.Target | safe}})\nresults <- data.frame ('Variable Name'=vars, check.names=FALSE)\n\nfor (i in 1:length (vars)) {\n\tvar <- vars[[i]]\n\tvar <- {{dataset.name}}[, vars[i]]\n\tresults[i, \"Error\"] <- tryCatch ({\n\t\t# This is the core of the calculation\n\t\tresults[i, \"Moment\"] <- moment (var, order = {{selected.order | safe}}, central = {{selected.centralMoments | safe}}, absolute = {{selected.absoluteMoments | safe}}, na.rm = {{selected.missingValues | safe}})\n\t\tNA\t\t\t\t# no error\n\t}, error=function (e) e$message)\t# catch any errors\t\n}\nif (all (is.na (results$\"Error\"))) results$\"Error\" <- NULL\nattr(results, \"BSkyFootnote_BSkyfooter\") = paste(\"Statistical Moment - \", paste(\"Parameters: Order =\", \"{{selected.order | safe}}, \",\n\"compute central moments =\", \"{{selected.centralMoments | safe}}, \",\n\"compute absolute moments =\", \"{{selected.absoluteMoments | safe}}, \",\n\"remove missing values =\", \"{{selected.missingValues | safe}}\") )\n## Print result\nBSkyFormat(results,singleTableOutputHeader =\"Statistical Moment\" )\n})\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "Target": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "Target"
+      },
+      "no": "Target",
+      "required": true,
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed"
+    },
+    "order": {
+      "control": "inputSpinner",
+      "no": "order",
+      "label": {
+        "t": "order"
+      },
+      "min": 1,
+      "max": 999,
+      "step": 1,
+      "value": 1,
+      "extraction": "NoPrefix|UseComma"
+    },
+    "label2": {
+      "control": "labelVar",
+      "label": {
+        "t": "label2"
+      },
+      "style": "mt-2",
+      "h": 6
+    },
+    "centralMoments": {
+      "control": "checkbox",
+      "label": {
+        "t": "centralMoments"
+      },
+      "no": "centralMoments",
+      "newline": true,
+      "style": "mt-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE"
+    },
+    "absoluteMoments": {
+      "control": "checkbox",
+      "label": {
+        "t": "absoluteMoments"
+      },
+      "no": "absoluteMoments",
+      "newline": true,
+      "style": "mt-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE"
+    },
+    "missingValues": {
+      "control": "checkbox",
+      "label": {
+        "t": "missingValues"
+      },
+      "no": "missingValues",
+      "newline": true,
+      "style": "mt-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE"
+    },
+    "label3": {
+      "control": "labelVar",
+      "label": {
+        "t": "label3"
+      },
+      "style": "mt-2",
+      "h": 6
+    },
+    "showLengthNAs": {
+      "control": "checkbox",
+      "label": {
+        "t": "showLengthNAs"
+      },
+      "no": "showLengthNAs",
+      "newline": true,
+      "style": "mt-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "Target"
+      },
+      {
+        "ref": "order"
+      },
+      {
+        "ref": "label2"
+      },
+      {
+        "ref": "centralMoments"
+      },
+      {
+        "ref": "absoluteMoments"
+      },
+      {
+        "ref": "missingValues"
+      },
+      {
+        "ref": "label3"
+      },
+      {
+        "ref": "showLengthNAs"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-sample",
+    "modal": "sampleMoment"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

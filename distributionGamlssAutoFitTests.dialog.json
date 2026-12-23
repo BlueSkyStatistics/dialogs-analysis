@@ -1,0 +1,148 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "distributionGamlssAutoFitTests",
+  "label": {
+    "t": "title"
+  },
+  "modalType": "two",
+  "templates": {
+    "main": "\n\nrequire(gamlss)\nrequire(gamlss.dist)\nrequire(gamlss.add)\n\ndist_fit = NULL \n\n\nBSkyFormat(\"\nIf the distribution variable {{selected.variableSelcted | safe}} generates R errors during distribution fit test, try choosing different 'type' of gamlss.family from the dropdown choices\")\n\n\nBSkyFormat(paste('Progress status to test gamlss.family of distributions for {{selected.variableSelcted | safe}} to find the best distribution fit the minimizes the GAIC (Generalized Akaike Information Criterion)'))\n\nsuppressWarnings(\ndist_fit  <- gamlss::fitDist(y = as.numeric({{dataset.name}}${{selected.variableSelcted | safe}}), \n\t\t\t\t\t   k = 2, \n\t\t\t\t\t   type = '{{selected.distType | safe}}', \n\t\t\t\t\t   try.gamlss = {{selected.tryGamlssChk | safe}},\n\t\t\t\t\t   trace = {{selected.traceFitProcessingChk | safe}}\n\t\t\t\t\t)\n) \n\t\n\nif(!is.null(dist_fit)){\n\tBSkyFormat(\"Best distribution fit found that minimizes the GAIC (Generalized Akaike Information Criterion)\")\n\tsummary(dist_fit)\n{{if(options.selected.additionalDetailChk === \"TRUE\")}}\n\tif(length(dist_fit$fits) > 0){\n\t\tfits_AIC =matrix((dist_fit$fits), ncol =1)\n\t\tdimnames(fits_AIC) = list((names(dist_fit$fits)), \"AIC\")\n\t\tBSkyFormat(fits_AIC, outputTableRenames = \"Distribution fit tests with GAIC value from low to high\")\n\t}\n\t\n\tif(length(dist_fit$failed) > 0){\n\t\tfailed_fits = t(unique(as.data.frame(dist_fit$failed)))\n\t\tfailed_fits = as.data.frame(failed_fits[order(failed_fits[,1]),])\n\t\trow.names(failed_fits) = NULL\n\t\tnames(failed_fits) = \"Fit Tests\" \n\t\tBSkyFormat(failed_fits, outputTableRenames = \"Failed distribution fit tests\")\n\t}\n{{/if}}\n}\n\n{{if(options.selected.wormPlotChk === \"TRUE\")}}\n\tBSkyFormat(\"Worm Plot\")\n\tif(!is.null(dist_fit)){\n\t\twp(dist_fit)\n\t}\n{{/if}}\n\n\n\t\t\t\t\t\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move",
+      "scroll": true
+    },
+    "variableSelcted": {
+      "control": "dstVariable",
+      "label": {
+        "t": "variableSelcted"
+      },
+      "no": "variableSelcted",
+      "required": true,
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix",
+      "r": [
+        "{{ var | safe}}"
+      ]
+    },
+    "distType": {
+      "control": "selectVar",
+      "no": "distType",
+      "label": {
+        "t": "distType"
+      },
+      "multiple": false,
+      "extraction": "NoPrefix|UseComma",
+      "options": [
+        "realplus",
+        "realline",
+        "real0to1",
+        "counts",
+        "binom"
+      ],
+      "default": "realplus",
+      "style": "mb-2"
+    },
+    "tryGamlssChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "tryGamlssChk"
+      },
+      "no": "tryGamlssChk",
+      "style": "mb-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "newline": true,
+      "state": "checked"
+    },
+    "additionalDetailChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "additionalDetailChk"
+      },
+      "no": "additionalDetailChk",
+      "style": "mb-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "newline": true
+    },
+    "traceFitProcessingChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "traceFitProcessingChk"
+      },
+      "no": "traceFitProcessingChk",
+      "style": "mb-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "newline": true,
+      "state": "checked"
+    },
+    "wormPlotChk": {
+      "control": "checkbox",
+      "label": {
+        "t": "wormPlotChk"
+      },
+      "no": "wormPlotChk",
+      "style": "mb-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "newline": true
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "variableSelcted"
+      },
+      {
+        "ref": "distType"
+      },
+      {
+        "ref": "additionalDetailChk"
+      },
+      {
+        "ref": "wormPlotChk"
+      },
+      {
+        "ref": "tryGamlssChk"
+      },
+      {
+        "ref": "traceFitProcessingChk"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-gaussian-function",
+    "modal": "distributionGamlssAutoFitTests"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}

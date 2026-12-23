@@ -1,0 +1,153 @@
+{
+  "$schema": "bluesky-dialog/v1",
+  "id": "Bonnett",
+  "label": {
+    "t": "title"
+  },
+  "splitProcessing": false,
+  "modalType": "two",
+  "templates": {
+    "main": "\n\nlocal({\n## Prepare\nrequire(moments)\n## Compute\nvars <- c({{selected.Target | safe}})\nresults <- data.frame ('Variable Name'=vars, check.names=FALSE)\n\nfor (i in 1:length (vars)) {\n\tvar <- vars[[i]]\n\tvar <- {{dataset.name}}[, vars[i]]\n\tresults[i, \"Error\"] <- tryCatch ({\n\t\t# This is the core of the calculation\n\t\tt <- bonett.test (var, alternative = \"two.sided\")\n\t\tresults[i, 'Kurtosis estimator (tau)'] <- t$statistic[\"tau\"]\n\t\tresults[i, 'Transformation (z)'] <- t$statistic[\"z\"]\n\t\tresults[i, 'p-value'] <- t$p.value\n\t\t{{if (options.selected.verbose ==\"TRUE\")}}\n\t\tresults[i, 'Alternative Hypothesis'] <- rk.describe.alternative (t)\n\t\t{{/if}}\n\t\tNA\t\t\t\t# no error\n\t}, error=function (e) e$message)\t# catch any errors\n\t\n\t{{if (options.selected.showLengthNAs ==\"TRUE\")}}\n\tresults[i, \"Length\"] <- length (var)\n\tresults[i, 'NAs'] <- sum (is.na(var))\n\t{{/if}}\n}\nif (all (is.na (results$\"Error\"))) results$\"Error\" <- NULL\n## Print result\nBSkyFormat(results, singleTableOutputHeader =paste(\"Bonett-Seier test of Geary's kurtosis - \", \"Test hypothesis (H1): {{selected.gpbox1 | safe}}\" ))\n})\n\t\t\t\n"
+  },
+  "controls": {
+    "content_var": {
+      "control": "srcVariableList",
+      "action": "move"
+    },
+    "Target": {
+      "control": "dstVariableList",
+      "label": {
+        "t": "Target"
+      },
+      "no": "Target",
+      "required": true,
+      "filter": "Numeric|Scale",
+      "extraction": "NoPrefix|UseComma|Enclosed"
+    },
+    "hypothesisType": {
+      "control": "labelVar",
+      "label": {
+        "t": "hypothesisType"
+      },
+      "h": 6
+    },
+    "twosided": {
+      "control": "radioButton",
+      "label": {
+        "t": "twosided"
+      },
+      "no": "gpbox1",
+      "increment": "twosided",
+      "value": "two.sided",
+      "state": "checked",
+      "extraction": "ValueAsIs"
+    },
+    "greater": {
+      "control": "radioButton",
+      "label": {
+        "t": "greater"
+      },
+      "no": "gpbox1",
+      "increment": "greater",
+      "value": "greater",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "less": {
+      "control": "radioButton",
+      "label": {
+        "t": "less"
+      },
+      "no": "gpbox1",
+      "increment": "less",
+      "value": "less",
+      "style": "mb:3",
+      "state": "",
+      "extraction": "ValueAsIs"
+    },
+    "label2": {
+      "control": "labelVar",
+      "label": {
+        "t": "label2"
+      },
+      "style": "mt-2",
+      "h": 6
+    },
+    "showLengthNAs": {
+      "control": "checkbox",
+      "label": {
+        "t": "showLengthNAs"
+      },
+      "no": "showLengthNAs",
+      "newline": true,
+      "style": "mt-2",
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE"
+    },
+    "verbose": {
+      "control": "checkbox",
+      "label": {
+        "t": "verbose"
+      },
+      "no": "verbose",
+      "newline": true,
+      "bs_type": "valuebox",
+      "extraction": "BooleanValue",
+      "true_value": "TRUE",
+      "false_value": "FALSE"
+    }
+  },
+  "layout": {
+    "left": [
+      {
+        "ref": "content_var"
+      }
+    ],
+    "right": [
+      {
+        "ref": "Target"
+      },
+      {
+        "ref": "hypothesisType"
+      },
+      {
+        "ref": "twosided"
+      },
+      {
+        "ref": "greater"
+      },
+      {
+        "ref": "less"
+      },
+      {
+        "ref": "label2"
+      },
+      {
+        "ref": "showLengthNAs"
+      },
+      {
+        "ref": "verbose"
+      }
+    ]
+  },
+  "nav": {
+    "name": {
+      "t": "navigation"
+    },
+    "icon": "icon-bonett-seier",
+    "modal": "Bonnett"
+  },
+  "help": {
+    "title": {
+      "t": "help.title"
+    },
+    "r_help": {
+      "t": "help.r_help"
+    },
+    "body": {
+      "t": "help.body"
+    }
+  }
+}
